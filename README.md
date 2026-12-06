@@ -18,7 +18,7 @@ Saved phrases go into a **deck** with spaced-repetition review. XP, levels, a 50
 
 ## Two engines (Settings → Engine)
 
-- **Free · built-in (default):** runs on your phone with a built-in dictionary of ~250 phrasal verbs, ~80 idioms, ~80 collocations, ~35 reporting verbs, ~35 linking words and ~150 key news words, picks core sentences automatically, and builds bites and a fill-the-gap quiz. Links are fetched through the free [Jina Reader](https://jina.ai/reader/) service (`r.jina.ai`); if a site blocks it, copy the article and paste it instead. Core sentences get a "Translate to Chinese" link.
+- **Free · built-in (default):** runs on your phone with a built-in dictionary of ~250 phrasal verbs, ~80 idioms, ~80 collocations, ~35 reporting verbs, ~35 linking words and ~150 key news words, picks core sentences automatically, and builds bites and a fill-the-gap quiz. Links are fetched through the free [Jina Reader](https://jina.ai/reader/) service (`r.jina.ai`); some sites (like ABC News) only work with a free Jina key (Settings → Link reader key; sign up at jina.ai/reader). If a site still blocks it, copy the article and paste it instead. Core sentences get a "Translate to Chinese" link.
 - **Claude · API key:** smarter. Claude retells linked stories in clear English, catches any phrasal verb or idiom, writes Chinese for every core sentence, and adds a spin check. Needs a key from [console.anthropic.com](https://console.anthropic.com/settings/keys) and uses paid API credits (a few cents per article).
 
 ## Notes

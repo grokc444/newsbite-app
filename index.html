@@ -210,7 +210,7 @@ let filt={p:true,i:true,c:true,k:true,r:true,l:true,v:true},draft={text:'',url:'
 
 /* storage: everything stays in this browser */
 const LS={get(k){try{return JSON.parse(localStorage.getItem('nb_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('nb_'+k,JSON.stringify(v));return true}catch(e){return false}}};
-let K=Object.assign({key:'',model:'claude-sonnet-5-5',engine:'free'},LS.get('k')||{});
+let K=Object.assign({key:'',model:'claude-sonnet-5-5',engine:'free',jina:''},LS.get('k')||{});
 const saveState=()=>LS.set('state',S);
 const saveDeck=()=>{LS.set('deck',deck);badge()};
 function saveArt(){if(!LS.set('arts',lib))toast('Phone storage full. Remove a few articles.')}
@@ -390,7 +390,7 @@ async function clean(mode,val){const ctl=new AbortController();busyClean={step:0
 const tm=setInterval(()=>{if(busyClean&&busyClean.step<4){busyClean.step++;if(view==='add')add()}},7000);let out=null,err='';
 try{if(K.engine==='claude')out=await callClaude(mode==='link'?LINK(val):PASTE+val.slice(0,15000)+'\n"""',mode==='link',ctl.signal);
 else{const c=mode==='link'?await fetchFree(val,ctl.signal):cleanRaw(val);if(!c.paras.length)throw{code:'fetch',msg:'no article text found'};out=buildFree(c.title,c.paras,c.removed,mode==='link'?host(val):'')}}
-catch(e){err=ctl.signal.aborted?'':e&&e.code==='key'?'Your API key was rejected. Check it in Settings.':e&&e.code==='rate'?'Too many requests. Wait a minute and try again.':e&&e.code==='busy'?'Claude is busy right now. Try again in a minute.':e&&e.code==='long'?'That article is too long. Try pasting a shorter part.':e&&e.code==='fetch'?(mode==='paste'?'Couldn’t find article text in that. Paste the whole article.':'Couldn’t read that page'+(e.msg?' ('+e.msg+')':'')+'. Some sites block this: open it, copy all, and paste below.'):e&&e.code==='api'?'Claude API error: '+(e.msg||'unknown'):e instanceof TypeError?'Network error. Check your connection and try again.':'Something went wrong reading that. Try again.'}
+catch(e){err=ctl.signal.aborted?'':e&&e.code==='jina'?(K.jina?`The link reader couldn’t open that site (HTTP ${e.status}). Copy the article and paste it below.`:`That site needs a free link-reader key (HTTP ${e.status}). Add one in Settings (gear icon), or copy the article and paste it below.`):e&&e.code==='key'?'Your API key was rejected. Check it in Settings.':e&&e.code==='rate'?'Too many requests. Wait a minute and try again.':e&&e.code==='busy'?'Claude is busy right now. Try again in a minute.':e&&e.code==='long'?'That article is too long. Try pasting a shorter part.':e&&e.code==='fetch'?(mode==='paste'?'Couldn’t find article text in that. Paste the whole article.':'Couldn’t read that page'+(e.msg?' ('+e.msg+')':'')+'. Some sites block this: open it, copy all, and paste below.'):e&&e.code==='api'?'Claude API error: '+(e.msg||'unknown'):e instanceof TypeError?'Network error. Check your connection and try again.':'Something went wrong reading that. Try again.'}
 clearInterval(tm);busyClean=null;
 if(out){const url=mode==='link'?val:(/^https:\/\//.test(draft.url.trim())?draft.url.trim():'');
 const a=Object.assign({id:'a'+Date.now(),t:Date.now(),day:today(),url,retold:mode==='link'&&K.engine==='claude'},out);lib.unshift(a);if(lib.length>60)lib.pop();saveArt();
@@ -1096,7 +1096,8 @@ const o=shuf([part,...shuf(PARTS.filter(x=>x!==part)).slice(0,2)]);quiz.push({q:
 const id=used.i[0]||used.p.find(u=>u!==pv);if(id){const D=used.i[0]?ID:PV,right=gloss[id.b].m,o=shuf([right,...shuf(D.filter(x=>x.b!==id.b)).slice(0,2).map(x=>x.m)]);quiz.push({q:`What does “${id.b}” mean?`,o,a:o.indexOf(right)})}
 const low=(title+' '+paras.join(' ')).toLowerCase(),hits=LOADED.filter(w=>new RegExp('\\b'+w+'\\b').test(low));
 return{title:title||'Untitled article',source:source||'',removed:removed?`${removed} lines of page clutter`:'',spin:hits.length>=2?`Watch the wording: loaded words like “${hits.slice(0,3).join('”, “')}” add drama or push a side.`:'',paras:out,gloss,coreZh:[],bites,quiz,free:true}}
-async function fetchFree(url,signal){const r=await fetch('https://r.jina.ai/'+url,{signal,headers:{'Accept':'text/plain'}});if(!r.ok)throw{code:'fetch',msg:'HTTP '+r.status};const t=await r.text();
+async function fetchFree(url,signal){const hd={'Accept':'text/plain'};if(K.jina)hd.Authorization='Bearer '+K.jina;let r=await fetch('https://r.jina.ai/'+url,{signal,headers:hd});if(r.status===429||r.status>=500){await new Promise(z=>setTimeout(z,1500));r=await fetch('https://r.jina.ai/'+url,{signal,headers:hd})}
+if([401,402,403,429,451].includes(r.status))throw{code:'jina',status:r.status};if(!r.ok)throw{code:'fetch',msg:'HTTP '+r.status};const t=await r.text();
 const tm=t.match(/^Title:\s*(.+)$/m);const body=t.includes('Markdown Content:')?t.split('Markdown Content:').slice(1).join('Markdown Content:'):t;
 const c=cleanRaw((tm?tm[1]+'\n':'')+body);if(c.paras.length<2)throw{code:'fetch',msg:'no article text found'};return c}
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}};
@@ -1105,7 +1106,10 @@ const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){retu
 function settingsV(){const m=$('#main'),has=!!K.key,MODELS=[['claude-sonnet-5-5','Sonnet 5.5 · best'],['claude-haiku-5-5','Haiku 5.5 · cheaper, faster']];
 m.innerHTML=`<div class="top"><button class="iconbtn" id="bk" aria-label="Back"><svg class="ic"><use href="#i-back"/></svg></button></div><h1>Settings</h1>
 <h2 style="margin-top:16px">Engine</h2><p class="sub">Free mode runs on your phone with a built-in dictionary. Claude mode is smarter (retells links, writes Chinese for every core sentence) but uses paid API credits.</p><div class="chips" role="radiogroup" aria-label="Engine">${[['free','Free · built-in'],['claude','Claude · API key']].map(([v,l])=>`<button class="chip" role="radio" aria-checked="${K.engine===v}" data-e="${v}" style="${K.engine===v?'background:var(--btn);color:var(--btnInk);border-color:var(--btn)':''}">${l}</button>`).join('')}</div>
-<h2 style="margin-top:16px">Claude API key</h2><p class="sub">Only for Claude mode. Make one at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" style="color:var(--xp)">console.anthropic.com</a>. It stays in this browser on this device and is only sent to Anthropic.</p>
+<h2 style="margin-top:16px">Link reader key <span class="tiny" style="font-weight:400">(optional, free)</span></h2><p class="sub">Some sites, like ABC News, only open in free mode with a free key. Sign up at <a href="https://jina.ai/reader" target="_blank" rel="noopener" style="color:var(--xp)">jina.ai/reader</a>, copy your API key (starts with jina_), and paste it here. It stays on this device.</p>
+<input type="password" id="jk" placeholder="jina_…" autocomplete="off" autocapitalize="off" spellcheck="false">
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="jks">Save reader key</button>${K.jina?`<span class="tiny">Saved · ends in ${esc(K.jina.slice(-4))}</span><button class="ghost" id="jkd">Remove</button>`:''}</div><div id="jker"></div>
+<h2 style="margin-top:28px">Claude API key</h2><p class="sub">Only for Claude mode. Make one at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" style="color:var(--xp)">console.anthropic.com</a>. It stays in this browser on this device and is only sent to Anthropic.</p>
 <input type="password" id="ky" placeholder="sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false">
 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="pri" id="kys">Save key</button>${has?`<span class="tiny">Saved · ends in ${esc(K.key.slice(-4))}</span><button class="ghost" id="kyd">Remove</button>`:''}</div><div id="kyer"></div>
 <h2 style="margin-top:28px">Model</h2><div class="chips" role="radiogroup" aria-label="Model">${MODELS.map(([v,l])=>`<button class="chip" role="radio" aria-checked="${K.model===v}" data-m="${v}" style="${K.model===v?'background:var(--btn);color:var(--btnInk);border-color:var(--btn)':''}">${l}</button>`).join('')}</div>
@@ -1113,6 +1117,8 @@ m.innerHTML=`<div class="top"><button class="iconbtn" id="bk" aria-label="Back">
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="dl">Download backup</button><label class="btnlike" for="rf">Restore from file</label><input type="file" id="rf" accept="application/json,.json" style="position:absolute;opacity:0;width:1px;height:1px"></div><div id="rs" class="tiny" style="margin-top:8px"></div>`;
 $('#bk').onclick=()=>go('read');
 $('#kys').onclick=()=>{const v=$('#ky').value.trim();if(!/^sk-ant-\S{20,}$/.test(v)){$('#kyer').innerHTML='<p class="err">That doesn’t look like a Claude API key. It starts with sk-ant-</p>';return}K.key=v;LS.set('k',K);toast('Key saved');settingsV()};
+$('#jks').onclick=()=>{const v=$('#jk').value.trim();if(!/^jina_\S{16,}$/.test(v)){$('#jker').innerHTML='<p class="err">That doesn’t look like a Jina key. It starts with jina_</p>';return}K.jina=v;LS.set('k',K);toast('Reader key saved');settingsV()};
+const jd=$('#jkd');if(jd)jd.onclick=()=>{K.jina='';LS.set('k',K);toast('Reader key removed');settingsV()};
 const kd=$('#kyd');if(kd)kd.onclick=()=>{K.key='';LS.set('k',K);toast('Key removed');settingsV()};
 m.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{K.engine=b.dataset.e;LS.set('k',K);settingsV()});
 m.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{K.model=b.dataset.m;LS.set('k',K);settingsV()});
