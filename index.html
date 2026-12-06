@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NewsBite</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NewsBite">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a personal, playful study reader: quiet paper, bright marker ink.
+   IDEA: a news clipping you mark up with three highlighters.
+   PICTURE: the annotated article itself, with underlines doing the decorating.
+   COLOUR and TYPE: white paper, near-black ink, green / amber / blue markers, orange flame. Newsreader for reading, Figtree for UI.
+   LAYOUT: one phone-width column, a compact score strip on top, tabs at the bottom. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--soft:light-dark(#f3f4f6,#1a1d23);--ink:light-dark(#15171c,#ecebe7);--mut:light-dark(#5b5f68,#a2a6ae);--line:light-dark(#e2e3e7,#2a2e36);--pv:light-dark(#13804f,#5bd49c);--pvb:light-dark(#e3f4ea,#173326);--id:light-dark(#a95f00,#f2b24a);--idb:light-dark(#fbf0dc,#3a2a10);--cs:light-dark(#dce8fb,#22344f);--xp:light-dark(#2b61d6,#7aa2ff);--fl:light-dark(#e45c17,#ff8a4c);--bad:light-dark(#c2352b,#ff8077);--btn:light-dark(#15171c,#ecebe7);--btnInk:light-dark(#ffffff,#121316)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:12px;min-height:44px;padding:0 16px}
+button:focus-visible,textarea:focus-visible,input:focus-visible,.pv:focus-visible,.id:focus-visible,.cs:focus-visible{outline:2px solid var(--xp);outline-offset:2px}
+.pri{background:var(--btn);color:var(--btnInk);border-color:var(--btn);font-weight:500}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;flex:none}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.5c1 4 5.5 5.5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.6 1.5-4.3 2.6-5.3.3 2 1.4 3 2.6 3-.4-3.2-.8-5.6.3-8.2z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-cards" viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="15" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+</svg>
+
+<style>
+.hud{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hrow{display:flex;align-items:center;gap:12px;padding:10px 0}
+.brand{font-weight:600;letter-spacing:-.01em;margin-right:auto}
+.streak{display:flex;align-items:center;gap:4px;font-weight:600;color:var(--fl)}
+.lv{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;width:112px}
+.bar{flex:1;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--xp);border-radius:4px;transition:width .5s}
+.ring{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.ring circle{transition:stroke-dashoffset .6s}
+@media (max-width:380px){.brand{display:none}.hrow{justify-content:space-between}}
+</style>
+<header class="hud"><div class="wrap" id="hud"><div class="hrow"><span class="brand">NewsBite</span></div></div></header>
+
+<style>
+main{padding:16px 0 112px}
+h1{font:500 clamp(26px,6vw,34px)/1.12 Newsreader,Georgia,serif;letter-spacing:-.01em;margin:0 0 8px;text-wrap:balance}
+h2{font-size:20px;font-weight:600;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mut);font-size:14px;margin:0 0 16px}
+.tiny{font-size:13px;color:var(--mut)}
+.item{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:14px;border-radius:16px;margin-bottom:10px;background:var(--bg)}
+.item .t{font:500 18px/1.3 Newsreader,Georgia,serif;display:block;margin-bottom:4px}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:7px;flex:none;background:var(--xp)}
+.dot.done{background:var(--line)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.tag.p{background:var(--pvb);color:var(--pv)}.tag.i{background:var(--idb);color:var(--id)}.tag.s{background:var(--soft);color:var(--mut)}
+.empty{border:1.5px dashed var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
+.sect{font-size:13px;font-weight:600;color:var(--mut);margin:22px 0 10px}
+</style>
+<main><div class="wrap" id="main"><h1>Loading your reader…</h1></div></main>
+
+<style>
+.top{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.iconbtn{padding:0;width:44px;display:inline-flex;align-items:center;justify-content:center}
+.meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--mut);font-size:14px;margin-bottom:14px}
+.meta a{color:var(--xp)}
+.note{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 18px}
+.chip{min-height:36px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:500}
+.chip[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.chip.p{color:var(--pv)}.chip.i{color:var(--id)}.chip.c{color:var(--xp)}
+.art p{font:400 19px/1.8 Newsreader,Georgia,serif;margin:0 0 1.1em}
+.pv{text-decoration:underline;text-decoration-color:var(--pv);text-decoration-thickness:2px;text-underline-offset:5px;cursor:pointer}
+.id{text-decoration:underline wavy;text-decoration-color:var(--id);text-decoration-thickness:1.5px;text-underline-offset:6px;cursor:pointer}
+.cs{background:var(--cs);border-radius:4px;padding:1px 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:pointer}
+.art.no-p .pv,.art.no-i .id{text-decoration:none;cursor:text}.art.no-c .cs{background:none;cursor:text}
+.endbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:24px 0 10px}
+.ghost{border:0;background:none;color:var(--mut);font-size:14px;padding:0 4px}
+</style>
+
+<style>
+textarea{width:100%;min-height:220px;border:1px solid var(--line);border-radius:14px;padding:14px;font-size:16px;line-height:1.5;background:var(--soft);resize:vertical}
+input[type=url],input[type=password]{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:var(--soft);margin-bottom:10px}
+.steps{list-style:none;padding:0;margin:16px 0}
+.steps li{display:flex;gap:10px;align-items:center;padding:8px 0;color:var(--mut)}
+.steps li.on{color:var(--ink);font-weight:500}
+.steps li.ok{color:var(--pv)}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--xp);animation:sp 0.8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{color:var(--bad);font-size:14px;margin:8px 0}
+.btnlike{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer}
+select{font:inherit}
+</style>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 16px}
+.stat{background:var(--soft);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mut)}
+.row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row .w{font-weight:500}
+.flash{border:1px solid var(--line);border-radius:20px;padding:28px 20px;min-height:280px;display:flex;flex-direction:column;justify-content:center;text-align:center;margin:12px 0}
+.flash .big{font:500 28px/1.25 Newsreader,Georgia,serif;margin:0 0 12px}
+.flash .ex{color:var(--mut);font-style:italic;margin:0}
+.flash .zh{font-size:20px;margin:10px 0 0}
+.grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg{display:flex;gap:4px;margin-bottom:16px}.seg i{flex:1;height:4px;border-radius:2px;background:var(--line)}.seg i.f{background:var(--ink)}
+.bite{font:500 24px/1.4 Newsreader,Georgia,serif;min-height:240px;display:flex;align-items:center;cursor:pointer;margin:0 0 16px}
+.opt{display:block;width:100%;text-align:left;margin-bottom:10px;padding:12px 16px}
+.opt.r{background:var(--pvb);border-color:var(--pv);color:var(--pv)}.opt.w{border-color:var(--bad);color:var(--bad)}
+.burst{text-align:center;animation:pop .45s}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+</style>
+
+<style>
+.sheet{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:8;padding:0 12px 10px;transform:translateY(calc(100% + 90px));visibility:hidden;transition:transform .25s ease,visibility 0s .25s}
+.sheet.open{transform:none;visibility:visible;transition:transform .25s ease}
+.sheet .in{max-width:656px;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.18);max-height:52vh;overflow:auto}
+.toast{position:fixed;left:50%;top:64px;transform:translate(-50%,-20px);opacity:0;z-index:9;background:var(--btn);color:var(--btnInk);padding:8px 16px;border-radius:999px;font-weight:600;font-size:14px;transition:all .25s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tabs button{border:0;border-radius:0;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--mut);background:none;position:relative}
+.tabs button[aria-current=page]{color:var(--ink);font-weight:600}
+.badge{position:absolute;top:8px;left:calc(50% + 6px);background:var(--fl);color:#fff;font-size:11px;font-weight:600;border-radius:999px;padding:0 6px;line-height:18px}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-label="Phrase details"><div class="in" id="sheetIn"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<nav class="tabs" aria-label="Sections"><div class="wrap">
+<button data-v="read" aria-current="page"><svg class="ic"><use href="#i-book"/></svg>Read</button>
+<button data-v="add"><svg class="ic"><use href="#i-plus"/></svg>Add</button>
+<button data-v="deck" id="deckTab"><svg class="ic"><use href="#i-cards"/></svg>Deck</button>
+</div></nav>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const today=()=>new Date().toLocaleDateString('en-CA');
+const addDays=(d,n)=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd+n).toLocaleDateString('en-CA')};
+const GOAL=50, INT=[0,1,2,4,8,16,32];
+const need=l=>100+(l-1)*20;
+
+const SAMPLES=[
+{id:'s2',sample:true,t:2,day:'2026-12-04',title:'Texas court weighs in on a disputed House win',source:'Sample article written for this app',url:'',removed:'',spin:'',
+paras:["A month after the vote, the race for Texas House District 93 is still [[i:up in the air|up in the air]]. Democrat Ericka Lomick won on November 3, even though she had [[p:dropped out|drop out]] in September to let someone else [[p:step in|step in]]. Her Republican opponent, Alan Blaylock, asked the Texas Supreme Court to [[p:weigh in|weigh in]].",
+"{{The court ruled that finishing a prison sentence does not automatically restore a person's right to hold office.}} But it [[p:turned down|turn down]] Blaylock's request, [[p:pointing to|point to]] how long he [[p:held off|hold off]] before filing.",
+"{{For now, [[i:the ball is in|the ball is in someone's court]] state election officials' [[i:court|the ball is in someone's court]].}} The governor's office has put certification [[i:on hold|on hold]] until officials [[p:sort|sort out]] it [[p:out|sort out]]. For both candidates, the ruling is [[i:a mixed bag|a mixed bag]]."],
+gloss:{"up in the air":{m:"Not decided yet; still uncertain.",ex:"Our vacation plans are still up in the air.",zh:"懸而未決"},
+"drop out":{m:"To quit something before it ends.",ex:"He dropped out of the race after the first debate.",zh:"退出"},
+"step in":{m:"To get involved, often to help or replace someone.",ex:"When the coach got sick, his assistant stepped in.",zh:"介入；接手"},
+"weigh in":{m:"To give an opinion or decision on something.",ex:"Everyone on the team weighed in on the new logo.",zh:"發表意見；參與裁決"},
+"turn down":{m:"To say no to a request or offer.",ex:"She turned down the job because the pay was too low.",zh:"拒絕"},
+"point to":{m:"To mention something as a reason or evidence.",ex:"Experts point to rising costs as the main problem.",zh:"指出（作為理由）"},
+"hold off":{m:"To wait or delay doing something.",ex:"Let's hold off on buying tickets until Friday.",zh:"推遲；暫緩"},
+"sort out":{m:"To fix or settle a problem.",ex:"Give me a minute to sort out this billing issue.",zh:"解決；處理好"},
+"the ball is in someone's court":{m:"It's now that person's turn to act or decide.",ex:"I sent my offer, so the ball is in their court.",zh:"輪到某人採取行動"},
+"on hold":{m:"Paused; waiting until later.",ex:"The project is on hold until we get funding.",zh:"暫停；擱置"},
+"a mixed bag":{m:"A mix of good and bad things.",ex:"The reviews for the movie were a mixed bag.",zh:"好壞參半"}},
+coreZh:["法院裁定，服完刑期並不會自動恢復一個人擔任公職的權利。","目前，球在州選舉官員手上，輪到他們作決定。"],
+bites:["A Texas Democrat won her House race on Nov 3, two months after quitting the campaign.","She dropped out over 2011 federal felony convictions. Texas generally bars felons from office unless their rights are restored.","Her Republican opponent asked the Texas Supreme Court to block her win.","The court said finishing a sentence doesn't automatically restore eligibility, but it denied his request anyway.","Now state election officials have to make the call."],
+quiz:[{q:"Did the court declare the Republican the winner?",o:["Yes","No","It ordered a new vote"],a:1},{q:"Why had the Democrat suspended her campaign?",o:["Health reasons","Old felony convictions","She moved away"],a:1}]},
+{id:'s1',sample:true,t:1,day:'2026-11-09',title:'Why you learned to love bitter coffee',source:'Sample article written for this app',url:'',removed:'',spin:'',
+paras:["If you can remember your first sip of black coffee, it probably wasn't [[i:love at first sight|love at first sight]]. Bitterness is the body's old warning sign for poison, so plenty of people [[p:spit it out|spit out]] or [[p:wash it down|wash down]] with sugar.",
+"{{Scientists at UC San Francisco have [[p:figured out|figure out]] part of the reason we [[p:come around|come around]] to it: a slow dopamine signal that runs from the gut to the brain.}} The signal [[p:builds up|build up]] for minutes after food reaches the stomach.",
+"{{The brain learns to link a flavor with the good feeling that follows, like the lift from caffeine, and that makes the flavor taste better over time.}} In other words, your gut [[i:has a say|have a say]] in what you crave.",
+"The study was done in mice, so it's [[i:early days|early days]]. But researchers say it could one day help people [[p:cut back on|cut back on]] foods they want to avoid."],
+gloss:{"love at first sight":{m:"Liking something the moment you first see or try it.",ex:"It was love at first sight when I saw that apartment.",zh:"一見鍾情"},
+"spit out":{m:"To push something out of your mouth.",ex:"The baby spat out the carrots.",zh:"吐出來"},
+"wash down":{m:"To drink something to help swallow food or medicine.",ex:"He washed the pills down with water.",zh:"用飲料送下去"},
+"figure out":{m:"To understand or solve something after thinking.",ex:"I finally figured out how to fix the printer.",zh:"弄明白；想出"},
+"come around":{m:"To change your mind and accept something.",ex:"My dad hated texting, but he came around.",zh:"回心轉意；終於接受"},
+"build up":{m:"To increase little by little.",ex:"Traffic builds up after five o'clock.",zh:"逐漸增加"},
+"have a say":{m:"To have some power to influence a decision.",ex:"Kids should have a say in where we go on vacation.",zh:"有發言權"},
+"early days":{m:"Too soon to know how things will turn out.",ex:"The new store is doing okay, but it's early days.",zh:"言之尚早；還在初期"},
+"cut back on":{m:"To use or do less of something.",ex:"I'm trying to cut back on sugar.",zh:"減少"}},
+coreZh:["加州大學三藩市分校的科學家找出了我們漸漸接受咖啡的部分原因：一條由腸道通往大腦的緩慢多巴胺訊號。","大腦學會把一種味道和隨後的良好感覺（例如咖啡因帶來的提神）連結起來，久而久之那種味道就變得更好喝。"],
+bites:["Your first sip of black coffee probably tasted awful. Bitterness is an ancient poison alarm.","UCSF scientists found a slow dopamine signal that travels from your gut to your brain.","It builds for minutes after food lands, and teaches your brain that the flavor means a good feeling is coming.","That's why coffee starts tasting better. The study was in mice, so it's early days."],
+quiz:[{q:"Where does the 'learn to like it' signal start?",o:["Your tongue","Your gut","Your nose"],a:1},{q:"What animals were studied?",o:["Mice","Monkeys","Humans"],a:0}]}];
+
+let S={xp:0,lvl:1,day:'',dayXp:0,streak:0,lastGoal:'',done:{},bites:{}};
+let deck=[],lib=[],view='read',cur=null,busyClean=null,rv=null,bv=null;
+let filt={p:true,i:true,c:true},draft={text:'',url:'',link:'',open:false};
+
+/* storage: everything stays in this browser */
+const LS={get(k){try{return JSON.parse(localStorage.getItem('nb_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('nb_'+k,JSON.stringify(v));return true}catch(e){return false}}};
+let K=Object.assign({key:'',model:'claude-sonnet-5-5'},LS.get('k')||{});
+const saveState=()=>LS.set('state',S);
+const saveDeck=()=>{LS.set('deck',deck);badge()};
+function saveArt(){if(!LS.set('arts',lib))toast('Phone storage full. Remove a few articles.')}
+async function delArt(a){lib=lib.filter(x=>x.id!==a.id);LS.set('arts',lib)}
+
+/* xp, levels, streak */
+function tick(){const t=today();if(S.day!==t){S.day=t;S.dayXp=0}}
+function streakNow(){const t=today();return(S.lastGoal===t||S.lastGoal===addDays(t,-1))?S.streak:0}
+function gain(n,label){if(n<=0)return;tick();S.xp+=n;S.dayXp+=n;let up=false;while(S.xp>=need(S.lvl)){S.xp-=need(S.lvl);S.lvl++;up=true}
+const t=today();let hit=false;if(S.dayXp>=GOAL&&S.lastGoal!==t){S.streak=(S.lastGoal===addDays(t,-1))?S.streak+1:1;S.lastGoal=t;hit=true}
+saveState();hud();toast(hit?`Daily goal hit · ${S.streak}-day streak`:up?`Level ${S.lvl}!`:`+${n} XP${label?' · '+label:''}`)}
+let tt;function toast(m){const el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),1600)}
+
+function hud(){tick();const p=Math.min(S.dayXp/GOAL,1),C=2*Math.PI*14,nd=need(S.lvl);
+$('#hud').innerHTML=`<div class="hrow"><span class="brand">NewsBite</span>
+<span class="streak" aria-label="${streakNow()} day streak"><svg class="ic" style="width:22px;height:22px"><use href="#i-flame"/></svg>${streakNow()}</span>
+<span class="lv" aria-label="Level ${S.lvl}, ${S.xp} of ${nd} XP"><span>Lv ${S.lvl}</span><span class="bar"><i style="width:${Math.round(S.xp/nd*100)}%"></i></span></span>
+<span class="ring" aria-label="Today ${Math.min(S.dayXp,GOAL)} of ${GOAL} XP"><svg width="34" height="34" viewBox="0 0 34 34"><circle cx="17" cy="17" r="14" fill="none" stroke="var(--soft)" stroke-width="4"/><circle cx="17" cy="17" r="14" fill="none" stroke="var(--pv)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-p)).toFixed(1)}" transform="rotate(-90 17 17)"/></svg>${Math.min(S.dayXp,GOAL)}/${GOAL}</span><button class="iconbtn" id="gear" aria-label="Settings" style="border:0;width:36px;min-height:36px;background:none"><svg class="ic"><use href="#i-gear"/></svg></button></div>`;$('#gear').onclick=()=>go('set')}
+const due=()=>deck.filter(d=>d.due<=today());
+function badge(){const n=due().length,t=$('#deckTab');let b=t.querySelector('.badge');if(!n){b&&b.remove();return}if(!b){b=document.createElement('span');b.className='badge';t.appendChild(b)}b.textContent=n>99?'99+':n}
+
+/* annotation */
+function annotate(a){let ci=0;return a.paras.map(p=>{let h=esc(p);
+h=h.replace(/\[\[([pi]):([^|\]]+)\|([^\]]+)\]\]/g,(m,t,s,b)=>`<span class="${t==='p'?'pv':'id'}" tabindex="0" role="button" data-w="${b.trim()}">${s}</span>`);
+h=h.replace(/\{\{([\s\S]+?)\}\}/g,(m,s)=>`<span class="cs" tabindex="0" role="button" data-c="${ci++}">${s}</span>`);
+return '<p>'+h.replace(/\[\[|\]\]|\{\{|\}\}/g,'')+'</p>'}).join('')}
+function counts(a){const s={p:new Set(),i:new Set()};a.paras.forEach(p=>{for(const m of p.matchAll(/\[\[([pi]):[^|\]]+\|([^\]]+)\]\]/g))s[m[1]].add(m[2].trim().toLowerCase())});return{p:s.p.size,i:s.i.size}}
+function gl(a,w){const g=a.gloss||{};if(g[w])return g[w];const k=Object.keys(g).find(x=>x.toLowerCase()===w.toLowerCase());return k?g[k]:null}
+const mine=()=>[...lib].sort((a,b)=>(b.t||0)-(a.t||0));const all=()=>[...mine(),...SAMPLES];
+
+/* views */
+function go(v){view=v;cur=v==='read'?cur:null;rv=null;bv=null;closeSheet();document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v?'page':'false'));render();scrollTo(0,0)}
+function render(){hud();badge();if(bv)return bites();if(view==='read')return cur?reader():library();if(view==='add')return add();if(view==='set')return settingsV();return deckV()}
+
+function itemHTML(a){const c=counts(a),dn=S.done[a.id];
+return `<button class="item" data-open="${esc(a.id)}"><span class="dot ${dn?'done':''}" aria-hidden="true"></span><span style="flex:1"><span class="t">${esc(a.title)}</span><span class="tiny">${esc(a.source||'Pasted article')}${a.retold?' · retold':''} · ${esc(a.day||'')}</span>
+<span class="tags"><span class="tag p">${c.p} phrasal verbs</span><span class="tag i">${c.i} idioms</span>${dn?'<span class="tag s">Read</span>':`<span class="tag s">+15 XP</span>`}</span></span></button>`}
+function library(){const m=$('#main');
+m.innerHTML=`<h1>Your reading pile</h1><p class="sub">Tap an article, then tap the underlines. Saved phrases come back in Deck.</p>
+${mine().length?'':`<div class="empty"><h2>Add your first article</h2><p class="sub" style="margin-bottom:12px">Drop in any news link. Claude reads it and marks the phrasal verbs, idioms, and key sentences.</p><button class="pri" data-go="add"><svg class="ic"><use href="#i-plus"/></svg> Add a link</button></div>`}
+${mine().length?`<div class="sect">Your articles</div>${mine().map(itemHTML).join('')}`:''}
+<div class="sect">Samples to try</div>${SAMPLES.map(itemHTML).join('')}`;
+m.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{cur=all().find(a=>a.id===b.dataset.open);render();scrollTo(0,0)});
+m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
+
+function reader(){const a=cur,m=$('#main'),dn=S.done[a.id],bd=S.bites[a.id];
+const url=/^https:\/\//.test(a.url||'')?a.url:'';
+m.innerHTML=`<div class="top"><button class="iconbtn" id="bk" aria-label="Back to articles"><svg class="ic"><use href="#i-back"/></svg></button><span class="tiny">${esc(a.source||'Pasted article')}</span></div>
+<h1>${esc(a.title)}</h1>
+<div class="meta"><span>${esc(a.day||'')}</span>${url?`<a href="${esc(url)}" target="_blank" rel="noopener"><svg class="ic" style="width:16px;height:16px"><use href="#i-link"/></svg> Original</a>`:''}</div>
+${a.retold?'<div class="note">Retold in plain English by Claude, so the wording isn&#39;t the original. Tap Original for the full story.</div>':''}
+${a.removed?`<div class="note">Cleaned out: ${esc(a.removed)}</div>`:''}
+${a.spin?`<div class="note"><b style="font-weight:600">Spin check:</b> ${esc(a.spin)}</div>`:''}
+<div class="chips" role="group" aria-label="Highlights"><button class="chip p" data-f="p" aria-pressed="${filt.p}">Phrasal verbs</button><button class="chip i" data-f="i" aria-pressed="${filt.i}">Idioms</button><button class="chip c" data-f="c" aria-pressed="${filt.c}">Core sentences</button></div>
+<div class="art ${filt.p?'':'no-p'} ${filt.i?'':'no-i'} ${filt.c?'':'no-c'}" id="art">${annotate(a)}</div>
+<div class="endbar"><button id="bt"><svg class="ic"><use href="#i-bolt"/></svg> ${bd?'Bites again':'Bites + quiz'}</button><button class="pri" id="fin">${dn?'<svg class="ic"><use href="#i-check"/></svg> Read':'Finish · +15 XP'}</button></div>
+${a.sample?'':`<div id="rmw"><button class="ghost" id="rm">Remove article</button></div>`}`;
+$('#bk').onclick=()=>{cur=null;closeSheet();render()};
+m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filt[b.dataset.f]=!filt[b.dataset.f];b.setAttribute('aria-pressed',filt[b.dataset.f]);$('#art').classList.toggle('no-'+b.dataset.f,!filt[b.dataset.f])});
+const art=$('#art');const pick=e=>{const t=e.target.closest('.pv,.id,.cs');if(!t)return;const k=t.classList.contains('pv')?'p':t.classList.contains('id')?'i':'c';if(!filt[k])return;
+if(k==='c'){const inner=e.target.closest('.pv,.id');if(inner&&filt[inner.classList.contains('pv')?'p':'i'])return}e.stopPropagation();k==='c'?showCore(a,t):showPhrase(a,t.dataset.w,k)};
+art.addEventListener('click',pick);art.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}});
+$('#bt').onclick=()=>{closeSheet();bv={a,i:0,qi:0,combo:0,ans:null};render();scrollTo(0,0)};
+$('#fin').onclick=()=>{if(!S.done[a.id]){S.done[a.id]=true;gain(15,'article read');render()}};
+const rm=$('#rm');if(rm)rm.onclick=()=>{$('#rmw').innerHTML=`<span class="tiny">Remove this article? Saved deck words stay.</span> <button class="ghost" id="ry" style="color:var(--bad)">Remove</button><button class="ghost" id="rn">Keep</button>`;
+$('#ry').onclick=async()=>{await delArt(a);cur=null;render();toast('Article removed')};$('#rn').onclick=()=>render()}}
+
+function inDeck(k){return deck.some(d=>d.k===k)}
+function showPhrase(a,w,k){const g=gl(a,w)||{m:'',ex:'',zh:''},key=w.toLowerCase(),type=k==='p'?'phrasal verb':'idiom';
+openSheet(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><b style="font:500 22px/1.2 Newsreader,Georgia,serif">${esc(w)}</b><span class="tag ${k}">${type}</span></div>
+${g.m?`<p style="margin:0 0 6px">${esc(g.m)}</p>`:'<p class="tiny">No meaning came back for this one.</p>'}${g.zh?`<p style="margin:0 0 6px;font-size:18px">${esc(g.zh)}</p>`:''}${g.ex?`<p class="tiny" style="font-style:italic;margin:0 0 12px">“${esc(g.ex)}”</p>`:''}
+<div style="display:flex;gap:8px"><button class="${inDeck(key)?'':'pri'}" id="sv" style="flex:1">${inDeck(key)?'In your deck':'Save to deck · +2 XP'}</button><button class="iconbtn" id="cx" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>`);
+$('#sv').onclick=()=>{if(inDeck(key)){deck=deck.filter(d=>d.k!==key);saveDeck();toast('Removed from deck')}else{deck.push({k:key,w,type,m:g.m||'',ex:g.ex||'',zh:g.zh||'',box:0,due:today(),src:a.title});saveDeck();gain(2,'saved')}showPhrase(a,w,k)};$('#cx').onclick=closeSheet}
+function showCore(a,el){const txt=el.textContent.trim(),zh=(a.coreZh||[])[+el.dataset.c]||'',key='s:'+txt.toLowerCase().slice(0,120);
+openSheet(`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="tag s" style="background:var(--cs);color:var(--xp)">Core sentence</span><button class="iconbtn" id="cx" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
+<p style="font:400 18px/1.6 Newsreader,Georgia,serif;margin:0 0 8px">${esc(txt)}</p>${zh?`<p style="font-size:18px;margin:0 0 12px">${esc(zh)}</p>`:'<p class="tiny">No translation came back for this one.</p>'}
+<button class="${inDeck(key)?'':'pri'}" id="sv" style="width:100%">${inDeck(key)?'In your deck':'Save sentence · +2 XP'}</button>`);
+$('#sv').onclick=()=>{if(inDeck(key)){deck=deck.filter(d=>d.k!==key);saveDeck()}else{deck.push({k:key,w:txt,type:'sentence',m:'',ex:'',zh,box:0,due:today(),src:a.title});saveDeck();gain(2,'saved')}showCore(a,el)};$('#cx').onclick=closeSheet}
+function openSheet(h){$('#sheetIn').innerHTML=h;$('#sheet').classList.add('open')}
+function closeSheet(){$('#sheet').classList.remove('open')}
+
+/* bites + quiz */
+function bites(){const s=bv,a=s.a,m=$('#main'),B=a.bites||[],Q=a.quiz||[],tot=B.length+Q.length,first=!S.bites[a.id],pos=s.i<B.length?s.i:B.length+s.qi;
+let body='';
+if(s.i<B.length){body=`<p class="tiny">${s.i===0?esc(a.title):'Bite '+(s.i+1)+' of '+B.length}</p><div class="bite" id="tap" role="button" tabindex="0">${esc(B[s.i])}</div><div style="display:flex;justify-content:space-between"><button class="iconbtn" id="pv" aria-label="Previous"><svg class="ic"><use href="#i-back"/></svg></button><button class="pri" id="nx">Next</button></div>`}
+else if(s.qi<Q.length){const q=Q[s.qi];body=`<p class="tiny">Quick check ${s.qi+1} of ${Q.length}${s.combo?` · combo ×${s.combo+1}`:''}</p><p class="bite" style="min-height:0;cursor:auto">${esc(q.q)}</p>
+${q.o.map((o,j)=>`<button class="opt ${s.ans!==null?(j===q.a?'r':j===s.ans?'w':''):''}" data-j="${j}">${esc(o)}</button>`).join('')}
+${s.ans!==null?`<div class="burst"><p style="font-size:28px;font-weight:600;margin:8px 0 2px;color:${s.ans===q.a?'var(--pv)':'var(--mut)'}">${s.ans===q.a?(first?'+'+(10*s.combo)+' XP':'Correct'):'Not quite'}</p><button class="pri" id="qn" style="margin-top:8px">${s.qi+1<Q.length?'Next question':'Finish'}</button></div>`:''}`}
+else{body=`<div class="burst" style="padding:40px 0"><p style="font:500 30px/1.2 Newsreader,Georgia,serif;margin:0 0 8px">Story done</p><p class="sub">${first?'Bites and quiz XP added.':'Replays are for practice, no XP.'}</p><button class="pri" id="dn">Back to the article</button></div>`;if(first){S.bites[a.id]=true;saveState()}}
+m.innerHTML=`<div class="top"><button class="iconbtn" id="cl" aria-label="Close bites"><svg class="ic"><use href="#i-x"/></svg></button><div class="seg" style="flex:1;margin:0">${Array.from({length:tot},(_,j)=>`<i class="${j<pos?'f':''}"></i>`).join('')}</div></div>${body}`;
+$('#cl').onclick=()=>{bv=null;render()};
+const nx=()=>{if(first)gain(2);s.i++;render()};
+if($('#tap')){$('#tap').onclick=nx;$('#tap').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();nx()}};$('#nx').onclick=nx;$('#pv').onclick=()=>{if(s.i>0){s.i--;render()}}}
+m.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{if(s.ans!==null)return;s.ans=+b.dataset.j;const ok=s.ans===Q[s.qi].a;if(ok){s.combo++;if(first)gain(10*s.combo,s.combo>1?'combo ×'+s.combo:'')}else s.combo=0;render()});
+if($('#qn'))$('#qn').onclick=()=>{s.qi++;s.ans=null;render()};
+if($('#dn'))$('#dn').onclick=()=>{bv=null;render()}}
+
+/* add + clean: calls Claude with your own API key */
+const RULES=`
+- Mark every phrasal verb as [[p:words exactly as written|base form]], e.g. [[p:dropped out|drop out]]. For a split phrasal verb, mark each part with the same base form, e.g. [[p:sort|sort out]] it [[p:out|sort out]].
+- Mark idioms and fixed expressions as [[i:words exactly as written|base form]].
+- Wrap the 2 to 4 sentences that carry the main point in {{ and }}. [[ ]] markers may sit inside {{ }}, never the other way round.
+- gloss: one entry for every base form you marked. m = plain-English meaning under 12 words; ex = a new everyday example sentence; zh = Traditional Chinese meaning.
+- coreZh: natural Traditional Chinese (Hong Kong usage) translation of each {{ }} sentence, in order.
+- bites: 3 to 5 punchy plain-English cards, each under 30 words, that tell the story. The first one hooks.
+- quiz: 2 questions on facts in the article, 3 options each, a = index of the correct option.
+- source: the publication name if visible, else "".
+- spin: one neutral sentence pointing out loaded or one-sided wording, or "" if the piece reads neutral.
+Return ONLY a JSON object, no other text:
+{"title":string,"source":string,"removed":string,"spin":string,"paras":[string],"gloss":{"<base form>":{"m":string,"ex":string,"zh":string}},"coreZh":[string],"bites":[string],"quiz":[{"q":string,"o":[string,string,string],"a":number}]}`;
+const PASTE=`You turn a pasted news article into a clean, annotated reader view for an English learner whose first language is Cantonese.
+The text was copied from a web page and may include ads, menus, cookie notices, newsletter prompts, photo captions, share buttons, related-story links, author bios and comments. Remove all of that. Keep only the headline and the article body.
+Rules:
+- paras: the article body paragraphs in order, keeping the original wording. Do not summarize or shorten.
+- removed: a short phrase listing the kinds of junk you removed, e.g. "ads, newsletter box, related links".`+RULES+`
+Article text:
+"""
+`;
+const LINK=u=>`Use the web_fetch tool to read this news article: ${u}
+Then write a retelling of it for an English learner whose first language is Cantonese.
+If the page can't be fetched or isn't a news article, reply with only {"error":"short reason"}.
+Rules:
+- paras: 4 to 7 short paragraphs, about 250 to 400 words in total, in clear natural English and in your own words. Do not copy sentences from the article. Keep every key fact, name, number and date accurate. Use common phrasal verbs and idioms where they fit naturally.
+- title: your own short, neutral headline.
+- removed: "".`+RULES;
+function check(o){if(!o||typeof o!=='object')throw new Error('bad');const str=v=>typeof v==='string'?v:'';
+const paras=(Array.isArray(o.paras)?o.paras:[]).filter(p=>typeof p==='string'&&p.trim());if(!paras.length)throw new Error('empty');
+const gloss={};if(o.gloss&&typeof o.gloss==='object')for(const[k,v]of Object.entries(o.gloss)){if(v&&typeof v==='object')gloss[k]={m:str(v.m),ex:str(v.ex),zh:str(v.zh)}}
+const quiz=(Array.isArray(o.quiz)?o.quiz:[]).filter(q=>q&&typeof q.q==='string'&&Array.isArray(q.o)&&q.o.length>=2&&Number.isInteger(q.a)&&q.a>=0&&q.a<q.o.length).map(q=>({q:q.q,o:q.o.map(String),a:q.a}));
+return{title:str(o.title)||'Untitled article',source:str(o.source),removed:str(o.removed),spin:str(o.spin),paras,gloss,coreZh:(Array.isArray(o.coreZh)?o.coreZh:[]).map(String),bites:(Array.isArray(o.bites)?o.bites:[]).filter(b=>typeof b==='string').slice(0,6),quiz:quiz.slice(0,3)}}
+async function callClaude(prompt,useFetch,signal){const messages=[{role:'user',content:prompt}];let j=null;
+for(let turn=0;turn<4;turn++){const body={model:K.model||'claude-sonnet-5-5',max_tokens:8000,messages};
+if(useFetch)body.tools=[{type:'web_fetch_20250910',name:'web_fetch',max_uses:2,max_content_tokens:30000}];
+const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'content-type':'application/json','x-api-key':K.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)});
+j=await r.json().catch(()=>({}));
+if(!r.ok)throw{code:r.status===401||r.status===403?'key':r.status===429?'rate':r.status===529?'busy':'api',msg:(j&&j.error&&j.error.message)||('HTTP '+r.status)};
+if(j.stop_reason==='pause_turn'){messages.push({role:'assistant',content:j.content});continue}break}
+if(j.stop_reason==='max_tokens')throw{code:'long'};
+const txt=(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n');const m=txt.match(/\{[\s\S]*\}/);if(!m)throw{code:'parse'};
+let o;try{o=JSON.parse(m[0])}catch(e){throw{code:'parse'}}if(o&&o.error&&!o.paras)throw{code:'fetch',msg:String(o.error)};return check(o)}
+const STEPS={link:['Reading the page','Retelling it in clear English','Finding phrasal verbs and idioms','Picking the core sentences','Writing bites and a quiz'],paste:['Sweeping out ads and menus','Finding phrasal verbs','Spotting idioms','Picking the core sentences','Writing bites and a quiz']};
+function add(){const m=$('#main');
+if(busyClean){const st=STEPS[busyClean.mode];m.innerHTML=`<h1>${busyClean.mode==='link'?'Reading your link':'Cleaning it up'}</h1><p class="sub">Usually 20 to 60 seconds.</p><ul class="steps">${st.map((s,j)=>`<li class="${j<busyClean.step?'ok':j===busyClean.step?'on':''}">${j<busyClean.step?'<svg class="ic"><use href="#i-check"/></svg>':j===busyClean.step?'<span class="spin"></span>':'<span style="width:20px"></span>'}${s}</li>`).join('')}</ul><button id="ab">Cancel</button>`;$('#ab').onclick=()=>busyClean.ctl.abort();return}
+if(!K.key){m.innerHTML=`<h1>Add an article</h1><div class="empty"><h2>One-time setup</h2><p class="sub" style="margin-bottom:12px">NewsBite uses your own Claude API key to read links. Add it once in Settings.</p><button class="pri" id="gs"><svg class="ic"><use href="#i-gear"/></svg> Open settings</button></div>`;$('#gs').onclick=()=>go('set');return}
+m.innerHTML=`<h1>Add an article</h1><p class="sub">Drop in a link. Claude reads it, retells it in clear English, and marks the phrasal verbs, idioms, and core sentences.</p>
+<label class="tiny" for="lk">Article link</label>
+<div style="display:flex;gap:8px;margin-bottom:6px"><input type="url" id="lk" placeholder="https://www.example.com/story" value="${esc(draft.link||'')}" style="margin:0;flex:1"><button class="pri" id="lkgo">Read it</button></div><div id="lker"></div>
+<details id="pd" style="margin-top:28px" ${draft.open?'open':''}><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mut);font-size:14px">Or paste the full text to keep the original wording</summary>
+<div style="margin-top:8px"><label class="tiny" for="u">Link (optional, for an "Original" button)</label><input type="url" id="u" placeholder="https://www.example.com/story" value="${esc(draft.url)}">
+<label class="tiny" for="tx">Article text</label><textarea id="tx" placeholder="Paste the whole page here">${esc(draft.text)}</textarea>
+<div style="display:flex;justify-content:space-between;align-items:center;margin:8px 0 12px"><span class="tiny" id="cc"></span><button class="ghost" id="clr">Clear</button></div>
+<div id="er"></div><button id="go" style="width:100%"><svg class="ic"><use href="#i-bolt"/></svg> Clean it up</button></div></details>`;
+const lk=$('#lk'),lerr=t=>$('#lker').innerHTML=t?`<p class="err">${esc(t)}</p>`:'';
+lk.oninput=()=>{draft.link=lk.value;lerr('')};lk.onkeydown=e=>{if(e.key==='Enter')$('#lkgo').click()};
+$('#lkgo').onclick=()=>{const v=lk.value.trim();if(!/^https?:\/\/\S+\.\S+/.test(v)){lerr('Paste a full link that starts with https://');lk.focus();return}clean('link',v)};
+$('#pd').ontoggle=()=>{draft.open=$('#pd').open};
+const tx=$('#tx'),cc=$('#cc'),cnt=()=>{const n=tx.value.length;cc.textContent=n?`${n.toLocaleString()} characters${n>15000?' · only the first 15,000 are used':''}`:''};cnt();
+tx.oninput=()=>{draft.text=tx.value;cnt();$('#er').innerHTML=''};$('#u').oninput=e=>draft.url=e.target.value;
+$('#clr').onclick=()=>{draft.text='';draft.url='';add()};
+$('#go').onclick=()=>{const t=tx.value.trim();if(t.length<200){$('#er').innerHTML='<p class="err">Paste the full article text first. That looks too short.</p>';tx.focus();return}clean('paste',t)}}
+async function clean(mode,val){const ctl=new AbortController();busyClean={step:0,ctl,mode};add();
+const tm=setInterval(()=>{if(busyClean&&busyClean.step<4){busyClean.step++;if(view==='add')add()}},7000);let out=null,err='';
+try{out=await callClaude(mode==='link'?LINK(val):PASTE+val.slice(0,15000)+'\n"""',mode==='link',ctl.signal)}
+catch(e){err=ctl.signal.aborted?'':e&&e.code==='key'?'Your API key was rejected. Check it in Settings.':e&&e.code==='rate'?'Too many requests. Wait a minute and try again.':e&&e.code==='busy'?'Claude is busy right now. Try again in a minute.':e&&e.code==='long'?'That article is too long. Try pasting a shorter part.':e&&e.code==='fetch'?'Couldn’t read that page'+(e.msg?' ('+e.msg+')':'')+'. Try pasting the text instead.':e&&e.code==='api'?'Claude API error: '+(e.msg||'unknown'):e instanceof TypeError?'Network error. Check your connection and try again.':'Something went wrong reading that. Try again.'}
+clearInterval(tm);busyClean=null;
+if(out){const url=mode==='link'?val:(/^https:\/\//.test(draft.url.trim())?draft.url.trim():'');
+const a=Object.assign({id:'a'+Date.now(),t:Date.now(),day:today(),url,retold:mode==='link'},out);lib.unshift(a);if(lib.length>60)lib.pop();saveArt();
+if(mode==='link')draft.link='';else{draft.text='';draft.url=''}gain(5,'article added');view='read';cur=a;
+document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v==='read'?'page':'false'));render();scrollTo(0,0);return}
+if(view==='add'){add();if(err)$(mode==='link'?'#lker':'#er').innerHTML=`<p class="err">${esc(err)}</p>`}}
+
+/* settings */
+function settingsV(){const m=$('#main'),has=!!K.key,MODELS=[['claude-sonnet-5-5','Sonnet 5.5 · best'],['claude-haiku-5-5','Haiku 5.5 · cheaper, faster']];
+m.innerHTML=`<div class="top"><button class="iconbtn" id="bk" aria-label="Back"><svg class="ic"><use href="#i-back"/></svg></button></div><h1>Settings</h1>
+<h2 style="margin-top:16px">Claude API key</h2><p class="sub">Needed to read links and clean up articles. Make one at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" style="color:var(--xp)">console.anthropic.com</a>. It stays in this browser on this device and is only sent to Anthropic.</p>
+<input type="password" id="ky" placeholder="sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false">
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="pri" id="kys">Save key</button>${has?`<span class="tiny">Saved · ends in ${esc(K.key.slice(-4))}</span><button class="ghost" id="kyd">Remove</button>`:''}</div><div id="kyer"></div>
+<h2 style="margin-top:28px">Model</h2><div class="chips" role="radiogroup" aria-label="Model">${MODELS.map(([v,l])=>`<button class="chip" role="radio" aria-checked="${K.model===v}" data-m="${v}" style="${K.model===v?'background:var(--btn);color:var(--btnInk);border-color:var(--btn)':''}">${l}</button>`).join('')}</div>
+<h2 style="margin-top:12px">Backup</h2><p class="sub">Your XP, deck, and articles live only in this browser. Save a backup now and then, or to move to a new phone.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="dl">Download backup</button><label class="btnlike" for="rf">Restore from file</label><input type="file" id="rf" accept="application/json,.json" style="position:absolute;opacity:0;width:1px;height:1px"></div><div id="rs" class="tiny" style="margin-top:8px"></div>`;
+$('#bk').onclick=()=>go('read');
+$('#kys').onclick=()=>{const v=$('#ky').value.trim();if(!/^sk-ant-\S{20,}$/.test(v)){$('#kyer').innerHTML='<p class="err">That doesn’t look like a Claude API key. It starts with sk-ant-</p>';return}K.key=v;LS.set('k',K);toast('Key saved');settingsV()};
+const kd=$('#kyd');if(kd)kd.onclick=()=>{K.key='';LS.set('k',K);toast('Key removed');settingsV()};
+m.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{K.model=b.dataset.m;LS.set('k',K);settingsV()});
+$('#dl').onclick=()=>{const blob=new Blob([JSON.stringify({app:'newsbite',v:1,S,deck,lib})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='newsbite-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
+$('#rf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=='newsbite'||!Array.isArray(o.deck)||!Array.isArray(o.lib))throw 0;
+S=Object.assign({xp:0,lvl:1,day:'',dayXp:0,streak:0,lastGoal:'',done:{},bites:{}},o.S||{});deck=o.deck;lib=o.lib;saveState();saveDeck();saveArt();hud();$('#rs').textContent=`Restored ${lib.length} articles and ${deck.length} deck cards.`}catch(_){$('#rs').textContent='That file isn’t a NewsBite backup.'}}}
+
+/* deck + review */
+function deckV(){const m=$('#main');if(rv)return review();const d=due(),mast=deck.filter(x=>x.box>=4).length;
+m.innerHTML=`<h1>Your deck</h1><p class="sub">Phrases you saved come back right before you'd forget them.</p>
+<div class="stats"><div class="stat"><b>${d.length}</b><span>Due today</span></div><div class="stat"><b>${deck.length}</b><span>Saved</span></div><div class="stat"><b>${mast}</b><span>Strong</span></div></div>
+${d.length?`<button class="pri" id="st" style="width:100%">Review ${d.length} · up to +${d.length*3} XP</button>`:deck.length?'<div class="note">All caught up. New reviews unlock tomorrow.</div>':'<div class="empty"><h2>Nothing saved yet</h2><p class="sub" style="margin:0">In any article, tap an underlined phrase and hit Save.</p></div>'}
+${deck.length?`<div class="sect">All saved</div>${deck.slice().reverse().map(x=>`<div class="row"><span style="flex:1"><span class="w">${esc(x.type==='sentence'?x.w.slice(0,70)+(x.w.length>70?'…':''):x.w)}</span><br><span class="tiny">${esc(x.type)}${x.zh?' · '+esc(x.zh.slice(0,24)):''} · next ${x.due<=today()?'today':esc(x.due)}</span></span><button class="iconbtn" data-del="${esc(x.k)}" aria-label="Delete"><svg class="ic" style="width:18px;height:18px"><use href="#i-x"/></svg></button></div>`).join('')}`:''}`;
+const st=$('#st');if(st)st.onclick=()=>{rv={q:due().map(x=>x.k),i:0,flip:false,n:0,again:new Set()};render()};
+m.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{deck=deck.filter(x=>x.k!==b.dataset.del);saveDeck();render()})}
+function review(){const m=$('#main'),s=rv;
+if(s.i>=s.q.length){m.innerHTML=`<div class="burst" style="padding:48px 0;text-align:center"><p style="font:500 30px/1.2 Newsreader,Georgia,serif;margin:0 0 8px">Review done</p><p class="sub">${s.n} cards · ${due().length?due().length+' still due':'all caught up'}</p><button class="pri" id="dn">Back to deck</button></div>`;$('#dn').onclick=()=>{rv=null;render()};return}
+const c=deck.find(x=>x.k===s.q[s.i]);if(!c){s.i++;return review()}const sen=c.type==='sentence';
+m.innerHTML=`<div class="top"><button class="iconbtn" id="cl" aria-label="Stop review"><svg class="ic"><use href="#i-x"/></svg></button><div class="seg" style="flex:1;margin:0">${s.q.map((_,j)=>`<i class="${j<s.i?'f':''}"></i>`).join('')}</div></div>
+<div class="flash"><span class="tiny" style="margin-bottom:10px">${esc(c.type)}</span><p class="big" style="${sen?'font-size:21px':''}">${esc(c.w)}</p>${!sen&&c.ex?`<p class="ex">“${esc(c.ex)}”</p>`:''}
+${s.flip?`<hr style="border:0;border-top:1px solid var(--line);width:60%;margin:16px auto">${c.m?`<p style="margin:0">${esc(c.m)}</p>`:''}${c.zh?`<p class="zh">${esc(c.zh)}</p>`:''}`:''}</div>
+${s.flip?`<div class="grade"><button data-g="0" style="color:var(--bad)">Again</button><button data-g="1">Good</button><button data-g="2" style="color:var(--pv)">Easy</button></div>`:`<button class="pri" id="fl" style="width:100%">${sen?'Show translation':'Show meaning'}</button>`}`;
+$('#cl').onclick=()=>{rv=null;render()};if($('#fl'))$('#fl').onclick=()=>{s.flip=true;review()};
+m.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=+b.dataset.g;s.n++;
+if(g===0){c.box=0;c.due=today();if(!s.again.has(c.k)){s.again.add(c.k);s.q.push(c.k)}gain(1)}else{c.box=Math.min(c.box+(g===2?2:1),INT.length-1);c.due=addDays(today(),INT[c.box]);gain(3)}
+saveDeck();s.i++;s.flip=false;review()})}
+
+/* wiring */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+document.addEventListener('click',e=>{if(!e.target.isConnected)return;if($('#sheet').classList.contains('open')&&!e.target.closest('#sheet')&&!e.target.closest('.pv,.id,.cs'))closeSheet()});
+
+async function boot(){S=Object.assign(S,LS.get('state')||{});deck=LS.get('deck')||[];lib=LS.get('arts')||[];render();
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
+boot();
+}
+</script>
+</body>
+</html>
