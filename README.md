@@ -3,7 +3,7 @@
 A personal news reader for learning English. Drop in a news link and NewsBite:
 
 - pulls the article and strips the ads and clutter (or cleans up pasted text)
-- underlines **phrasal verbs** (green), **idioms** (wavy amber), **collocations** (dotted purple), **reporting verbs** (double pink), **linking words** (dashed teal) and **core sentences** (blue highlight); each type can be toggled on or off
+- underlines **phrasal verbs** (green), **idioms** (wavy amber), **collocations** (dotted purple), **reporting verbs** (double pink), **linking words** (dashed teal) and **core sentences** (blue highlight); plus **key words** (indigo) for useful news vocab; each type can be toggled on or off
 - gives each phrase a plain-English meaning and Traditional Chinese
 - turns the story into bite-size cards with a 2-question quiz
 - flags slanted wording with a one-line spin check
@@ -18,7 +18,7 @@ Saved phrases go into a **deck** with spaced-repetition review. XP, levels, a 50
 
 ## Two engines (Settings → Engine)
 
-- **Free · built-in (default):** runs on your phone with a built-in dictionary of ~180 phrasal verbs and ~80 idioms, picks core sentences automatically, and builds bites and a fill-the-gap quiz. Links are fetched through the free [Jina Reader](https://jina.ai/reader/) service (`r.jina.ai`); if a site blocks it, copy the article and paste it instead. Core sentences get a "Translate to Chinese" link.
+- **Free · built-in (default):** runs on your phone with a built-in dictionary of ~250 phrasal verbs, ~80 idioms, ~80 collocations, ~35 reporting verbs, ~35 linking words and ~150 key news words, picks core sentences automatically, and builds bites and a fill-the-gap quiz. Links are fetched through the free [Jina Reader](https://jina.ai/reader/) service (`r.jina.ai`); if a site blocks it, copy the article and paste it instead. Core sentences get a "Translate to Chinese" link.
 - **Claude · API key:** smarter. Claude retells linked stories in clear English, catches any phrasal verb or idiom, writes Chinese for every core sentence, and adds a spin check. Needs a key from [console.anthropic.com](https://console.anthropic.com/settings/keys) and uses paid API credits (a few cents per article).
 
 ## Notes

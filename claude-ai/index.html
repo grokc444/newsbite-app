@@ -12,7 +12,7 @@
    PICTURE: the annotated article itself, with underlines doing the decorating.
    COLOUR and TYPE: white paper, near-black ink, green / amber / blue markers, orange flame. Newsreader for reading, Figtree for UI.
    LAYOUT: one phone-width column, a compact score strip on top, tabs at the bottom. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--soft:light-dark(#f3f4f6,#1a1d23);--ink:light-dark(#15171c,#ecebe7);--mut:light-dark(#5b5f68,#a2a6ae);--line:light-dark(#e2e3e7,#2a2e36);--pv:light-dark(#13804f,#5bd49c);--pvb:light-dark(#e3f4ea,#173326);--id:light-dark(#a95f00,#f2b24a);--idb:light-dark(#fbf0dc,#3a2a10);--cs:light-dark(#dce8fb,#22344f);--xp:light-dark(#2b61d6,#7aa2ff);--fl:light-dark(#e45c17,#ff8a4c);--bad:light-dark(#c2352b,#ff8077);--co:light-dark(#7c3aed,#b794ff);--cob:light-dark(#efe7fd,#2a1f45);--rv:light-dark(#c2185b,#ff7aa8);--rvb:light-dark(#fce4ec,#3d1426);--lk:light-dark(#00838f,#4dd0e1);--lkb:light-dark(#e0f4f6,#0f3236);--btn:light-dark(#15171c,#ecebe7);--btnInk:light-dark(#ffffff,#121316)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--soft:light-dark(#f3f4f6,#1a1d23);--ink:light-dark(#15171c,#ecebe7);--mut:light-dark(#5b5f68,#a2a6ae);--line:light-dark(#e2e3e7,#2a2e36);--pv:light-dark(#13804f,#5bd49c);--pvb:light-dark(#e3f4ea,#173326);--id:light-dark(#a95f00,#f2b24a);--idb:light-dark(#fbf0dc,#3a2a10);--cs:light-dark(#dce8fb,#22344f);--xp:light-dark(#2b61d6,#7aa2ff);--fl:light-dark(#e45c17,#ff8a4c);--bad:light-dark(#c2352b,#ff8077);--co:light-dark(#7c3aed,#b794ff);--cob:light-dark(#efe7fd,#2a1f45);--rv:light-dark(#c2185b,#ff7aa8);--rvb:light-dark(#fce4ec,#3d1426);--lk:light-dark(#00838f,#4dd0e1);--lkb:light-dark(#e0f4f6,#0f3236);--kw:light-dark(#3949ab,#9fa8ff);--kwb:light-dark(#e8eaf6,#1d2246);--btn:light-dark(#15171c,#ecebe7);--btnInk:light-dark(#ffffff,#121316)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -87,9 +87,10 @@ h2{font-size:20px;font-weight:600;margin:0 0 4px;letter-spacing:-.01em}
 .co{text-decoration:underline dotted;text-decoration-color:var(--co);text-decoration-thickness:2.5px;text-underline-offset:5px;cursor:pointer}
 .rv{text-decoration:underline double;text-decoration-color:var(--rv);text-decoration-thickness:1.5px;text-underline-offset:4px;cursor:pointer}
 .lk{text-decoration:underline dashed;text-decoration-color:var(--lk);text-decoration-thickness:2px;text-underline-offset:5px;cursor:pointer}
-.art.no-p .pv,.art.no-i .id,.art.no-k .co,.art.no-r .rv,.art.no-l .lk{text-decoration:none;cursor:text}.art.no-c .cs{background:none;cursor:text}
-.chip.k{color:var(--co)}.chip.r{color:var(--rv)}.chip.l{color:var(--lk)}
-.tag.k{background:var(--cob);color:var(--co)}.tag.r{background:var(--rvb);color:var(--rv)}.tag.l{background:var(--lkb);color:var(--lk)}
+.kw{text-decoration:underline;text-decoration-color:var(--kw);text-decoration-thickness:1.5px;text-underline-offset:4px;cursor:pointer}
+.art.no-v .kw,.art.no-p .pv,.art.no-i .id,.art.no-k .co,.art.no-r .rv,.art.no-l .lk{text-decoration:none;cursor:text}.art.no-c .cs{background:none;cursor:text}
+.chip.k{color:var(--co)}.chip.r{color:var(--rv)}.chip.l{color:var(--lk)}.chip.v{color:var(--kw)}
+.tag.k{background:var(--cob);color:var(--co)}.tag.r{background:var(--rvb);color:var(--rv)}.tag.l{background:var(--lkb);color:var(--lk)}.tag.v{background:var(--kwb);color:var(--kw)}
 .endbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:24px 0 10px}
 .ghost{border:0;background:none;color:var(--mut);font-size:14px;padding:0 4px}
 </style>
@@ -196,7 +197,7 @@ SAMPLES.splice(0,1);
 let inbox=[],feed=[];
 let S={xp:0,lvl:1,day:'',dayXp:0,streak:0,lastGoal:'',done:{},bites:{}};
 let deck=[],lib=[],view='read',cur=null,SAMPLE=null,db=null,base=null,busyClean=null,rv=null,bv=null;
-let filt={p:true,i:true,c:true,k:true,r:true,l:true},draft={text:'',url:'',link:'',open:false};
+let filt={p:true,i:true,c:true,k:true,r:true,l:true,v:true},draft={text:'',url:'',link:'',open:false};
 
 /* storage: per-person private docs, with a local copy for speed */
 const LS={get(k){try{return JSON.parse(localStorage.getItem('nb_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('nb_'+k,JSON.stringify(v))}catch(e){}}};
@@ -224,12 +225,12 @@ const due=()=>deck.filter(d=>d.due<=today());
 function badge(){const n=due().length,t=$('#deckTab');let b=t.querySelector('.badge');if(!n){b&&b.remove();return}if(!b){b=document.createElement('span');b.className='badge';t.appendChild(b)}b.textContent=n>99?'99+':n}
 
 /* annotation */
-const CLS={p:'pv',i:'id',k:'co',r:'rv',l:'lk'},TNAME={p:'phrasal verb',i:'idiom',k:'collocation',r:'reporting verb',l:'linking word'};
+const CLS={p:'pv',i:'id',k:'co',r:'rv',l:'lk',v:'kw'},TNAME={p:'phrasal verb',i:'idiom',k:'collocation',r:'reporting verb',l:'linking word',v:'key word'};
 function annotate(a){let ci=0;return a.paras.map(p=>{let h=esc(p);
-h=h.replace(/\[\[([pikrl]):([^|\]]+)\|([^\]]+)\]\]/g,(m,t,s,b)=>`<span class="${CLS[t]}" tabindex="0" role="button" data-t="${t}" data-w="${b.trim()}">${s}</span>`);
+h=h.replace(/\[\[([pikrlv]):([^|\]]+)\|([^\]]+)\]\]/g,(m,t,s,b)=>`<span class="${CLS[t]}" tabindex="0" role="button" data-t="${t}" data-w="${b.trim()}">${s}</span>`);
 h=h.replace(/\{\{([\s\S]+?)\}\}/g,(m,s)=>`<span class="cs" tabindex="0" role="button" data-c="${ci++}">${s}</span>`);
 return '<p>'+h.replace(/\[\[|\]\]|\{\{|\}\}/g,'')+'</p>'}).join('')}
-function counts(a){const s={p:new Set(),i:new Set(),k:new Set(),r:new Set(),l:new Set()};a.paras.forEach(p=>{for(const m of p.matchAll(/\[\[([pikrl]):[^|\]]+\|([^\]]+)\]\]/g))s[m[1]].add(m[2].trim().toLowerCase())});return{p:s.p.size,i:s.i.size,x:s.k.size+s.r.size+s.l.size}}
+function counts(a){const s={p:new Set(),i:new Set(),k:new Set(),r:new Set(),l:new Set(),v:new Set()};a.paras.forEach(p=>{for(const m of p.matchAll(/\[\[([pikrlv]):[^|\]]+\|([^\]]+)\]\]/g))s[m[1]].add(m[2].trim().toLowerCase())});return{p:s.p.size,i:s.i.size,x:s.k.size+s.r.size+s.l.size+s.v.size}}
 function gl(a,w){const g=a.gloss||{};if(g[w])return g[w];const k=Object.keys(g).find(x=>x.toLowerCase()===w.toLowerCase());return k?g[k]:null}
 const mine=()=>[...feed,...lib].sort((a,b)=>(b.t||0)-(a.t||0));const all=()=>[...mine(),...SAMPLES];
 
@@ -257,8 +258,8 @@ m.innerHTML=`<div class="top"><button class="iconbtn" id="bk" aria-label="Back t
 ${a.retold?'<div class="note">Retold in plain English by Claude, so the wording isn&#39;t the original. Tap Original for the full story.</div>':''}
 ${a.removed?`<div class="note">Cleaned out: ${esc(a.removed)}</div>`:''}
 ${a.spin?`<div class="note"><b style="font-weight:600">Spin check:</b> ${esc(a.spin)}</div>`:''}
-<div class="chips" role="group" aria-label="Highlights"><button class="chip p" data-f="p" aria-pressed="${filt.p}">Phrasal verbs</button><button class="chip i" data-f="i" aria-pressed="${filt.i}">Idioms</button><button class="chip k" data-f="k" aria-pressed="${filt.k}">Collocations</button><button class="chip r" data-f="r" aria-pressed="${filt.r}">Reporting verbs</button><button class="chip l" data-f="l" aria-pressed="${filt.l}">Linking words</button><button class="chip c" data-f="c" aria-pressed="${filt.c}">Core sentences</button></div>
-<div class="art ${['p','i','c','k','r','l'].filter(k=>!filt[k]).map(k=>'no-'+k).join(' ')}" id="art">${annotate(a)}</div>
+<div class="chips" role="group" aria-label="Highlights"><button class="chip p" data-f="p" aria-pressed="${filt.p}">Phrasal verbs</button><button class="chip i" data-f="i" aria-pressed="${filt.i}">Idioms</button><button class="chip k" data-f="k" aria-pressed="${filt.k}">Collocations</button><button class="chip r" data-f="r" aria-pressed="${filt.r}">Reporting verbs</button><button class="chip l" data-f="l" aria-pressed="${filt.l}">Linking words</button><button class="chip v" data-f="v" aria-pressed="${filt.v}">Key words</button><button class="chip c" data-f="c" aria-pressed="${filt.c}">Core sentences</button></div>
+<div class="art ${['p','i','c','k','r','l','v'].filter(k=>!filt[k]).map(k=>'no-'+k).join(' ')}" id="art">${annotate(a)}</div>
 <div class="endbar"><button id="bt"><svg class="ic"><use href="#i-bolt"/></svg> ${bd?'Bites again':'Bites + quiz'}</button><button class="pri" id="fin">${dn?'<svg class="ic"><use href="#i-check"/></svg> Read':'Finish · +15 XP'}</button></div>
 ${a.sample?'':`<div id="rmw"><button class="ghost" id="rm">Remove article</button></div>`}`;
 $('#bk').onclick=()=>{cur=null;closeSheet();render()};
@@ -319,6 +320,7 @@ Rules:
 - Mark common collocations (natural word partnerships such as "raise concerns", "make a decision", "sharp decline") as [[k:words exactly as written|base form]].
 - Mark reporting verbs that show how someone said something (claim, admit, warn, deny, insist, urge, concede; not plain say or tell) as [[r:word as written|base form]].
 - Mark linking words and phrases (however, despite, meanwhile, as a result, instead) as [[l:words as written|base form]].
+- Mark useful upper-intermediate news vocabulary (single words worth learning, like "unprecedented", "scrutiny", "evacuate") as [[v:word as written|base form]], at most 10, first use only.
 - Keep it useful: at most about 12 collocations, 8 reporting verbs and 8 linking words per article. Never nest [[ ]] markers.
 - Wrap the 2 to 4 sentences that carry the article's main point in {{ and }}. [[ ]] markers may sit inside {{ }}, never the other way round.
 - gloss: one entry for every base form you marked. m = plain-English meaning under 12 words (for reporting verbs and linking words, the shade of meaning or job, e.g. "says it's true without proof", "adds a contrast"); ex = a new everyday example sentence; zh = Traditional Chinese meaning.
