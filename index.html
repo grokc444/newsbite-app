@@ -555,6 +555,16 @@ wipe out|To destroy completely|徹底摧毀
 work on|To spend time improving|致力於
 work out|To solve; to succeed|解決；成功
 wrap up|To finish|結束
+move forward|To make progress|向前推進
+roll out|To launch or introduce|推出
+roll back|To reverse a change|撤回；回退
+phase out|To remove gradually|逐步淘汰
+reach out|To contact someone|聯絡
+bounce back|To recover quickly|迅速恢復
+shore up|To strengthen|加強；支撐
+opt out|To choose not to take part|選擇退出
+step back|To leave a role or pause|退下；退後
+sign off on|To officially approve|批准
 write off|To dismiss as a failure|勾銷；認定失敗`;
 const ID_RAW=`up in the air|Not decided yet|懸而未決
 on hold|Paused; waiting|暫停；擱置
@@ -665,13 +675,17 @@ cand.sort((a,b)=>b.len-a.len);const taken=[],acc=[];
 for(const c of cand){if(c.g.some(([s,e])=>taken.some(([S,E])=>s<E&&e>S)))continue;c.g.forEach(r=>taken.push(r));acc.push(c)}
 return{text,spans:acc.flatMap(c=>c.g.map(([s,e])=>({s,e,t:c.t,b:c.b})))}}
 function sentences(text){const out=[];const re=/[^.!?]+(?:[.!?]+["”’)]*|$)/g;let m;while(m=re.exec(text)){if(!m[0].trim()){if(re.lastIndex>=text.length)break;continue}const lead=m[0].length-m[0].trimStart().length;const s=m.index+lead,e=m.index+m[0].trimEnd().length;if(e>s)out.push({s,e,txt:text.slice(s,e)});if(re.lastIndex>=text.length)break}return out}
-function cleanRaw(raw){let t=String(raw).replace(/\r/g,'');
-t=t.replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/^#{1,6}\s*/gm,'').replace(/\*\*([^*]+)\*\*/g,'$1').replace(/^\s*[-*+]\s+/gm,'').replace(/^>\s?/gm,'');
-const JUNK=/(advertisement|subscribe|sign up|newsletter|cookie|privacy policy|terms of (use|service)|all rights reserved|©|share this|share on|follow us|read more|related:|recommended for you|click here|log in|sign in|download the app|getty images|photo:|image:|credit:|watch:|listen:|skip to)/i;
-const lines=t.split(/\n+/).map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);let title='',removed=0;const body=[],seen=new Set();
-for(const l of lines){const n=l.split(' ').length;if(!title&&n>=3&&n<=25&&!JUNK.test(l)&&!/^https?:/.test(l)){title=l.replace(/[.\s]+$/,'');continue}
-if((JUNK.test(l)&&n<25)||/^https?:\/\//.test(l)||n<8||seen.has(l)){removed++;continue}seen.add(l);body.push(l)}
-return{title,paras:body.slice(0,40),removed}}
+function cleanRaw(raw){
+const JUNK=/(advertisement|advertiser|sponsored|promoted|adstyle|ad\.style|taboola|outbrain|subscribe|sign up|newsletter|cookie|privacy policy|terms of (use|service)|all rights reserved|©|share this|share on|follow us|read more|learn more|watch now|related:|recommended|click here|log in|sign in|download the app|getty images|photo:|image:|credit:|watch:|listen:|skip to|skip ad)/i;
+const out=[],seen=new Set();let title='',removed=0;
+for(const raw0 of String(raw).replace(/\r/g,'').split(/\n+/)){const t0=raw0.trim();if(!t0)continue;
+if(/^(\[?!\[|\[[^\]]*\]\([^)]*\)$)/.test(t0)){removed++;continue}
+const l=t0.replace(/\[!\[[^\]]*\]\([^)]*\)[^\]]*\]\([^)]*\)/g,'').replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/^#{1,6}\s*/,'').replace(/\*\*([^*]+)\*\*/g,'$1').replace(/^[-*+]\s+/,'').replace(/^>\s?/,'').replace(/\s+/g,' ').trim();
+if(!l)continue;const n=l.split(' ').length;
+if(!title&&n>=3&&n<=25&&!JUNK.test(l)&&!/^https?:/.test(l)){title=l.replace(/[.\s]+$/,'');seen.add(l);continue}
+if((JUNK.test(l)&&n<30)||/^https?:\/\//.test(l)||n<8||!/[.!?"”’)]$/.test(l)||seen.has(l)||l.replace(/[.\s]+$/,'')===title){removed++;continue}
+seen.add(l);out.push(l)}
+return{title,paras:out.slice(0,60),removed}}
 function buildFree(title,paras,removed,source){
 const ann=paras.map(annotatePara);const all=[];ann.forEach((a,pi)=>sentences(a.text).forEach((s,si)=>all.push(Object.assign(s,{pi,si}))));
 const freq={};for(const s of all)for(const w of s.txt.toLowerCase().match(/[a-z][a-z'-]+/g)||[])if(w.length>3&&!STOP.has(w))freq[w]=(freq[w]||0)+1;
