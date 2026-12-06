@@ -3,7 +3,7 @@
 A personal news reader for learning English. Drop in a news link and NewsBite:
 
 - pulls the article and strips the ads and clutter (or cleans up pasted text)
-- underlines **phrasal verbs** (green), **idioms** (wavy amber) and **core sentences** (blue)
+- underlines **phrasal verbs** (green), **idioms** (wavy amber), **collocations** (dotted purple), **reporting verbs** (double pink), **linking words** (dashed teal) and **core sentences** (blue highlight); each type can be toggled on or off
 - gives each phrase a plain-English meaning and Traditional Chinese
 - turns the story into bite-size cards with a 2-question quiz
 - flags slanted wording with a one-line spin check

@@ -20,7 +20,7 @@
    PICTURE: the annotated article itself, with underlines doing the decorating.
    COLOUR and TYPE: white paper, near-black ink, green / amber / blue markers, orange flame. Newsreader for reading, Figtree for UI.
    LAYOUT: one phone-width column, a compact score strip on top, tabs at the bottom. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--soft:light-dark(#f3f4f6,#1a1d23);--ink:light-dark(#15171c,#ecebe7);--mut:light-dark(#5b5f68,#a2a6ae);--line:light-dark(#e2e3e7,#2a2e36);--pv:light-dark(#13804f,#5bd49c);--pvb:light-dark(#e3f4ea,#173326);--id:light-dark(#a95f00,#f2b24a);--idb:light-dark(#fbf0dc,#3a2a10);--cs:light-dark(#dce8fb,#22344f);--xp:light-dark(#2b61d6,#7aa2ff);--fl:light-dark(#e45c17,#ff8a4c);--bad:light-dark(#c2352b,#ff8077);--btn:light-dark(#15171c,#ecebe7);--btnInk:light-dark(#ffffff,#121316)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--soft:light-dark(#f3f4f6,#1a1d23);--ink:light-dark(#15171c,#ecebe7);--mut:light-dark(#5b5f68,#a2a6ae);--line:light-dark(#e2e3e7,#2a2e36);--pv:light-dark(#13804f,#5bd49c);--pvb:light-dark(#e3f4ea,#173326);--id:light-dark(#a95f00,#f2b24a);--idb:light-dark(#fbf0dc,#3a2a10);--cs:light-dark(#dce8fb,#22344f);--xp:light-dark(#2b61d6,#7aa2ff);--fl:light-dark(#e45c17,#ff8a4c);--bad:light-dark(#c2352b,#ff8077);--co:light-dark(#7c3aed,#b794ff);--cob:light-dark(#efe7fd,#2a1f45);--rv:light-dark(#c2185b,#ff7aa8);--rvb:light-dark(#fce4ec,#3d1426);--lk:light-dark(#00838f,#4dd0e1);--lkb:light-dark(#e0f4f6,#0f3236);--btn:light-dark(#15171c,#ecebe7);--btnInk:light-dark(#ffffff,#121316)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -93,7 +93,12 @@ h2{font-size:20px;font-weight:600;margin:0 0 4px;letter-spacing:-.01em}
 .pv{text-decoration:underline;text-decoration-color:var(--pv);text-decoration-thickness:2px;text-underline-offset:5px;cursor:pointer}
 .id{text-decoration:underline wavy;text-decoration-color:var(--id);text-decoration-thickness:1.5px;text-underline-offset:6px;cursor:pointer}
 .cs{background:var(--cs);border-radius:4px;padding:1px 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:pointer}
-.art.no-p .pv,.art.no-i .id{text-decoration:none;cursor:text}.art.no-c .cs{background:none;cursor:text}
+.co{text-decoration:underline dotted;text-decoration-color:var(--co);text-decoration-thickness:2.5px;text-underline-offset:5px;cursor:pointer}
+.rv{text-decoration:underline double;text-decoration-color:var(--rv);text-decoration-thickness:1.5px;text-underline-offset:4px;cursor:pointer}
+.lk{text-decoration:underline dashed;text-decoration-color:var(--lk);text-decoration-thickness:2px;text-underline-offset:5px;cursor:pointer}
+.art.no-p .pv,.art.no-i .id,.art.no-k .co,.art.no-r .rv,.art.no-l .lk{text-decoration:none;cursor:text}.art.no-c .cs{background:none;cursor:text}
+.chip.k{color:var(--co)}.chip.r{color:var(--rv)}.chip.l{color:var(--lk)}
+.tag.k{background:var(--cob);color:var(--co)}.tag.r{background:var(--rvb);color:var(--rv)}.tag.l{background:var(--lkb);color:var(--lk)}
 .endbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:24px 0 10px}
 .ghost{border:0;background:none;color:var(--mut);font-size:14px;padding:0 4px}
 </style>
@@ -200,7 +205,7 @@ quiz:[{q:"Where does the 'learn to like it' signal start?",o:["Your tongue","You
 
 let S={xp:0,lvl:1,day:'',dayXp:0,streak:0,lastGoal:'',done:{},bites:{}};
 let deck=[],lib=[],view='read',cur=null,busyClean=null,rv=null,bv=null;
-let filt={p:true,i:true,c:true},draft={text:'',url:'',link:'',open:false};
+let filt={p:true,i:true,c:true,k:true,r:true,l:true},draft={text:'',url:'',link:'',open:false};
 
 /* storage: everything stays in this browser */
 const LS={get(k){try{return JSON.parse(localStorage.getItem('nb_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('nb_'+k,JSON.stringify(v));return true}catch(e){return false}}};
@@ -227,11 +232,12 @@ const due=()=>deck.filter(d=>d.due<=today());
 function badge(){const n=due().length,t=$('#deckTab');let b=t.querySelector('.badge');if(!n){b&&b.remove();return}if(!b){b=document.createElement('span');b.className='badge';t.appendChild(b)}b.textContent=n>99?'99+':n}
 
 /* annotation */
+const CLS={p:'pv',i:'id',k:'co',r:'rv',l:'lk'},TNAME={p:'phrasal verb',i:'idiom',k:'collocation',r:'reporting verb',l:'linking word'};
 function annotate(a){let ci=0;return a.paras.map(p=>{let h=esc(p);
-h=h.replace(/\[\[([pi]):([^|\]]+)\|([^\]]+)\]\]/g,(m,t,s,b)=>`<span class="${t==='p'?'pv':'id'}" tabindex="0" role="button" data-w="${b.trim()}">${s}</span>`);
+h=h.replace(/\[\[([pikrl]):([^|\]]+)\|([^\]]+)\]\]/g,(m,t,s,b)=>`<span class="${CLS[t]}" tabindex="0" role="button" data-t="${t}" data-w="${b.trim()}">${s}</span>`);
 h=h.replace(/\{\{([\s\S]+?)\}\}/g,(m,s)=>`<span class="cs" tabindex="0" role="button" data-c="${ci++}">${s}</span>`);
 return '<p>'+h.replace(/\[\[|\]\]|\{\{|\}\}/g,'')+'</p>'}).join('')}
-function counts(a){const s={p:new Set(),i:new Set()};a.paras.forEach(p=>{for(const m of p.matchAll(/\[\[([pi]):[^|\]]+\|([^\]]+)\]\]/g))s[m[1]].add(m[2].trim().toLowerCase())});return{p:s.p.size,i:s.i.size}}
+function counts(a){const s={p:new Set(),i:new Set(),k:new Set(),r:new Set(),l:new Set()};a.paras.forEach(p=>{for(const m of p.matchAll(/\[\[([pikrl]):[^|\]]+\|([^\]]+)\]\]/g))s[m[1]].add(m[2].trim().toLowerCase())});return{p:s.p.size,i:s.i.size,x:s.k.size+s.r.size+s.l.size}}
 function gl(a,w){const g=a.gloss||{};if(g[w])return g[w];const k=Object.keys(g).find(x=>x.toLowerCase()===w.toLowerCase());return k?g[k]:null}
 const mine=()=>[...lib].sort((a,b)=>(b.t||0)-(a.t||0));const all=()=>[...mine(),...SAMPLES];
 
@@ -241,7 +247,7 @@ function render(){hud();badge();if(bv)return bites();if(view==='read')return cur
 
 function itemHTML(a){const c=counts(a),dn=S.done[a.id];
 return `<button class="item" data-open="${esc(a.id)}"><span class="dot ${dn?'done':''}" aria-hidden="true"></span><span style="flex:1"><span class="t">${esc(a.title)}</span><span class="tiny">${esc(a.source||'Pasted article')}${a.retold?' · retold':''} · ${esc(a.day||'')}</span>
-<span class="tags"><span class="tag p">${c.p} phrasal verbs</span><span class="tag i">${c.i} idioms</span>${dn?'<span class="tag s">Read</span>':`<span class="tag s">+15 XP</span>`}</span></span></button>`}
+<span class="tags"><span class="tag p">${c.p} phrasal verbs</span><span class="tag i">${c.i} idioms</span>${c.x?`<span class="tag k">${c.x} more</span>`:''}${dn?'<span class="tag s">Read</span>':`<span class="tag s">+15 XP</span>`}</span></span></button>`}
 function library(){const m=$('#main');
 m.innerHTML=`<h1>Your reading pile</h1><p class="sub">Tap an article, then tap the underlines. Saved phrases come back in Deck.</p>
 ${mine().length?'':`<div class="empty"><h2>Add your first article</h2><p class="sub" style="margin-bottom:12px">Drop in any news link. Claude reads it and marks the phrasal verbs, idioms, and key sentences.</p><button class="pri" data-go="add"><svg class="ic"><use href="#i-plus"/></svg> Add a link</button></div>`}
@@ -258,14 +264,13 @@ m.innerHTML=`<div class="top"><button class="iconbtn" id="bk" aria-label="Back t
 ${a.retold?'<div class="note">Retold in plain English by Claude, so the wording isn&#39;t the original. Tap Original for the full story.</div>':''}
 ${a.removed?`<div class="note">Cleaned out: ${esc(a.removed)}</div>`:''}
 ${a.spin?`<div class="note"><b style="font-weight:600">Spin check:</b> ${esc(a.spin)}</div>`:''}
-<div class="chips" role="group" aria-label="Highlights"><button class="chip p" data-f="p" aria-pressed="${filt.p}">Phrasal verbs</button><button class="chip i" data-f="i" aria-pressed="${filt.i}">Idioms</button><button class="chip c" data-f="c" aria-pressed="${filt.c}">Core sentences</button></div>
-<div class="art ${filt.p?'':'no-p'} ${filt.i?'':'no-i'} ${filt.c?'':'no-c'}" id="art">${annotate(a)}</div>
+<div class="chips" role="group" aria-label="Highlights"><button class="chip p" data-f="p" aria-pressed="${filt.p}">Phrasal verbs</button><button class="chip i" data-f="i" aria-pressed="${filt.i}">Idioms</button><button class="chip k" data-f="k" aria-pressed="${filt.k}">Collocations</button><button class="chip r" data-f="r" aria-pressed="${filt.r}">Reporting verbs</button><button class="chip l" data-f="l" aria-pressed="${filt.l}">Linking words</button><button class="chip c" data-f="c" aria-pressed="${filt.c}">Core sentences</button></div>
+<div class="art ${['p','i','c','k','r','l'].filter(k=>!filt[k]).map(k=>'no-'+k).join(' ')}" id="art">${annotate(a)}</div>
 <div class="endbar"><button id="bt"><svg class="ic"><use href="#i-bolt"/></svg> ${bd?'Bites again':'Bites + quiz'}</button><button class="pri" id="fin">${dn?'<svg class="ic"><use href="#i-check"/></svg> Read':'Finish · +15 XP'}</button></div>
 ${a.sample?'':`<div id="rmw"><button class="ghost" id="rm">Remove article</button></div>`}`;
 $('#bk').onclick=()=>{cur=null;closeSheet();render()};
 m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filt[b.dataset.f]=!filt[b.dataset.f];b.setAttribute('aria-pressed',filt[b.dataset.f]);$('#art').classList.toggle('no-'+b.dataset.f,!filt[b.dataset.f])});
-const art=$('#art');const pick=e=>{const t=e.target.closest('.pv,.id,.cs');if(!t)return;const k=t.classList.contains('pv')?'p':t.classList.contains('id')?'i':'c';if(!filt[k])return;
-if(k==='c'){const inner=e.target.closest('.pv,.id');if(inner&&filt[inner.classList.contains('pv')?'p':'i'])return}e.stopPropagation();k==='c'?showCore(a,t):showPhrase(a,t.dataset.w,k)};
+const art=$('#art');const pick=e=>{const ph=e.target.closest('[data-t]');if(ph&&filt[ph.dataset.t]){e.stopPropagation();return showPhrase(a,ph.dataset.w,ph.dataset.t)}const cs=e.target.closest('.cs');if(cs&&filt.c){e.stopPropagation();showCore(a,cs)}};
 art.addEventListener('click',pick);art.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}});
 $('#bt').onclick=()=>{closeSheet();bv={a,i:0,qi:0,combo:0,ans:null};render();scrollTo(0,0)};
 $('#fin').onclick=()=>{if(!S.done[a.id]){S.done[a.id]=true;gain(15,'article read');render()}};
@@ -273,7 +278,7 @@ const rm=$('#rm');if(rm)rm.onclick=()=>{$('#rmw').innerHTML=`<span class="tiny">
 $('#ry').onclick=async()=>{await delArt(a);cur=null;render();toast('Article removed')};$('#rn').onclick=()=>render()}}
 
 function inDeck(k){return deck.some(d=>d.k===k)}
-function showPhrase(a,w,k){const g=gl(a,w)||{m:'',ex:'',zh:''},key=w.toLowerCase(),type=k==='p'?'phrasal verb':'idiom';
+function showPhrase(a,w,k){const g=gl(a,w)||{m:'',ex:'',zh:''},key=w.toLowerCase(),type=TNAME[k]||'phrase';
 openSheet(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><b style="font:500 22px/1.2 Newsreader,Georgia,serif">${esc(w)}</b><span class="tag ${k}">${type}</span></div>
 ${g.m?`<p style="margin:0 0 6px">${esc(g.m)}</p>`:'<p class="tiny">No meaning came back for this one.</p>'}${g.zh?`<p style="margin:0 0 6px;font-size:18px">${esc(g.zh)}</p>`:''}${g.ex?`<p class="tiny" style="font-style:italic;margin:0 0 12px">${a.free?'In the article: ':''}“${esc(g.ex)}”</p>`:''}
 <div style="display:flex;gap:8px"><button class="${inDeck(key)?'':'pri'}" id="sv" style="flex:1">${inDeck(key)?'In your deck':'Save to deck · +2 XP'}</button><button class="iconbtn" id="cx" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>`);
@@ -306,8 +311,12 @@ if($('#dn'))$('#dn').onclick=()=>{bv=null;render()}}
 const RULES=`
 - Mark every phrasal verb as [[p:words exactly as written|base form]], e.g. [[p:dropped out|drop out]]. For a split phrasal verb, mark each part with the same base form, e.g. [[p:sort|sort out]] it [[p:out|sort out]].
 - Mark idioms and fixed expressions as [[i:words exactly as written|base form]].
+- Mark common collocations (natural word partnerships such as "raise concerns", "make a decision", "sharp decline") as [[k:words exactly as written|base form]].
+- Mark reporting verbs that show how someone said something (claim, admit, warn, deny, insist, urge, concede; not plain say or tell) as [[r:word as written|base form]].
+- Mark linking words and phrases (however, despite, meanwhile, as a result, instead) as [[l:words as written|base form]].
+- Keep it useful: at most about 12 collocations, 8 reporting verbs and 8 linking words per article. Never nest [[ ]] markers.
 - Wrap the 2 to 4 sentences that carry the main point in {{ and }}. [[ ]] markers may sit inside {{ }}, never the other way round.
-- gloss: one entry for every base form you marked. m = plain-English meaning under 12 words; ex = a new everyday example sentence; zh = Traditional Chinese meaning.
+- gloss: one entry for every base form you marked. m = plain-English meaning under 12 words (for reporting verbs and linking words, the shade of meaning or job, e.g. "says it's true without proof", "adds a contrast"); ex = a new everyday example sentence; zh = Traditional Chinese meaning.
 - coreZh: natural Traditional Chinese (Hong Kong usage) translation of each {{ }} sentence, in order.
 - bites: 3 to 5 punchy plain-English cards, each under 30 words, that tell the story. The first one hooks.
 - quiz: 2 questions on facts in the article, 3 options each, a = index of the correct option.
@@ -662,9 +671,168 @@ const PRON=new Set(['it','them','him','her','me','us','you','this','that','every
 const DET=new Set(['the','a','an','his','her','their','its','our','my','your','this','that','these','those']);
 const STOP=new Set('the a an and or but if of to in on at for with by from as is are was were be been being it its this that these those he she they we you i his her their our your my not no so than then there here what which who whom whose when where why how all any each more most some such only own same too very can will just should would could may might must said says say also about after before into over under again further once out up down off new one two three year years has have had do does did more than said mr ms percent'.split(' '));
 const LOADED=['slams','slammed','blasts','blasted','destroys','destroyed','rips','torches','shreds','eviscerates','humiliates','meltdown','chaos','disaster','shocking','bombshell','outrage','furious','radical','extremist','scheme','scandal','exposed','admits','epic','brutal','unhinged','crushing','stunning','explosive','panic','caught','smackdown','owns','owned','war on'];
+const COL_RAW=`~make a decision|To decide something|作出決定
+~raise concerns|To make people worry about something|引起關注
+~raise questions|To make people doubt or wonder|引起疑問
+~face criticism|To be criticized|面對批評
+~take action|To do something about a problem|採取行動
+~take place|To happen|發生；舉行
+~take steps|To do things to reach a goal|採取措施
+~play a role|To be part of a result|發揮作用
+~play a key role|To be an important part of a result|發揮關鍵作用
+~pose a threat|To be a danger|構成威脅
+~reach an agreement|To agree after talks|達成協議
+~reach a deal|To agree on a deal|達成交易
+~strike a deal|To make a deal|達成協議
+~make progress|To move forward|取得進展
+~make a difference|To have a real effect|產生影響
+~make an effort|To try hard|努力
+~draw attention|To make people notice|引起注意
+~pay attention|To watch or listen carefully|注意
+~meet the deadline|To finish on time|趕上限期
+~set a record|To do better than ever before|創下紀錄
+~break a record|To beat the best result|打破紀錄
+~launch an investigation|To start an official inquiry|展開調查
+~file a lawsuit|To start a court case|提起訴訟
+~press charges|To formally accuse someone of a crime|提出控告
+~face charges|To be accused of a crime|面臨起訴
+~cast a vote|To vote|投票
+~cast doubt on|To make something seem less certain|令人懷疑
+~hold talks|To have formal discussions|舉行會談
+~hold a meeting|To have a meeting|舉行會議
+~hold an election|To organize a vote|舉行選舉
+~win an election|To get the most votes|贏得選舉
+~run for office|To try to get elected|競選公職
+~gain support|To get more backing|獲得支持
+~raise money|To collect funds|籌款
+~cut costs|To spend less|削減成本
+~raise taxes|To make taxes higher|加稅
+~cut taxes|To make taxes lower|減稅
+~impose sanctions|To officially punish a country|實施制裁
+~impose restrictions|To set official limits|實施限制
+~lift restrictions|To remove limits|取消限制
+~issue a warning|To officially warn|發出警告
+~issue a statement|To publish an official comment|發表聲明
+~release a statement|To publish an official comment|發表聲明
+~sign a deal|To make a deal official|簽署協議
+~pass a bill|To approve a proposed law|通過法案
+~pass a law|To approve a law|通過法律
+~keep a promise|To do what you promised|信守承諾
+~break a promise|To not do what you promised|違背承諾
+~take responsibility|To accept that you are to blame|承擔責任
+~claim responsibility|To say you did something, often an attack|聲稱負責
+~face a challenge|To deal with a difficulty|面對挑戰
+~meet demand|To supply enough|滿足需求
+~boost the economy|To help the economy grow|刺激經濟
+~cause damage|To harm something|造成損害
+~suffer losses|To lose money or people|蒙受損失
+~make a profit|To earn more than you spend|獲利
+~spark a debate|To start a public argument|引發辯論
+~spark protests|To cause protests|引發抗議
+~stage a protest|To organize a protest|舉行抗議
+~express concern|To say you are worried|表示關注
+~voice concern|To say you are worried|表達關注
+~commit a crime|To do something illegal|犯罪
+~reach a verdict|To decide guilty or not guilty|作出裁決
+~serve a sentence|To spend time in prison|服刑
+widespread criticism|Criticism from many people|廣泛批評
+sharp decline|A sudden big drop|急劇下降
+sharp rise|A sudden big increase|急劇上升
+steep drop|A big, fast fall|大幅下跌
+significant impact|A big effect|重大影響
+growing concern|Worry that is increasing|日益關注
+rising costs|Prices that keep going up|成本上升
+record high|The highest level ever|歷史新高
+record low|The lowest level ever|歷史新低
+narrow margin|A very small difference|微弱差距
+landslide victory|A win by a huge margin|壓倒性勝利
+public opinion|What most people think|公眾輿論
+common ground|Things both sides agree on|共同點
+top priority|The most important thing|首要任務
+last resort|The final option when others fail|最後手段`;
+const RV_RAW=`claim|Says something is true, maybe without proof|聲稱
+admit|Agrees that something bad is true|承認
+warn|Says something bad may happen|警告
+deny|Says something is not true|否認
+insist|Says firmly, even when others doubt|堅持說
+argue|Gives reasons for a view|主張；辯稱
+acknowledge|Accepts that something is true|承認；認可
+allege|Accuses without proof yet|指稱
+announce|Makes something public officially|宣布
+confirm|Says something is definitely true|證實
+reveal|Makes something secret known|透露
+suggest|Puts forward an idea gently|暗示；建議
+urge|Strongly asks someone to act|敦促
+vow|Promises seriously|誓言
+pledge|Formally promises|承諾
+criticize|Says what is wrong with something|批評
+*praise|Says good things about|讚揚
+*question|Expresses doubt about|質疑
+dismiss|Rejects as not important|駁斥
+concede|Admits after resisting|讓步承認
+*maintain|Keeps saying something is true|堅稱
+*stress|Emphasizes|強調
+*note|Mentions as important|指出
+accuse|Says someone did something wrong|指控
+*blame|Says someone caused a problem|歸咎
+predict|Says what will happen|預測
+testify|Says under oath in court|作證
+complain|Says you are unhappy about something|抱怨
+recall|Remembers and tells|回憶說
+*promise|Says you will definitely do something|承諾
+threaten|Warns of harm or action|威脅
+*demand|Asks forcefully|要求
+reject|Refuses to accept|拒絕；駁回
+*defend|Argues in support of|為…辯護
+declare|States officially|宣布
+*caution|Warns gently|告誡`;
+const LW_RAW=`however|Adds a contrast|然而
+nevertheless|Despite that|儘管如此
+nonetheless|Despite that|儘管如此
+although|Introduces a contrast|雖然
+even though|A stronger contrast than although|即使
+despite|Without being stopped by|儘管
+in spite of|Despite|儘管
+meanwhile|At the same time, or in contrast|與此同時
+moreover|Adds a stronger point|此外
+furthermore|Adds another point|此外
+in addition|Adds another point|此外
+as a result|Shows a result|因此
+therefore|Shows a conclusion|因此
+consequently|Shows a result|因此
+thus|Shows a result (formal)|因此
+instead|As an alternative|反而
+otherwise|If not|否則
+whereas|Compares two different things|而；然而
+on the other hand|Gives the other side|另一方面
+in contrast|Shows a difference|相比之下
+similarly|Shows something alike|同樣地
+likewise|In the same way|同樣地
+for instance|Gives an example|例如
+for example|Gives an example|例如
+in fact|Adds a surprising truth|事實上
+indeed|Confirms strongly|確實
+overall|In general|總體而言
+ultimately|In the end|最終
+eventually|After a long time|最終
+initially|At first|起初
+subsequently|After that|隨後
+in other words|Says it another way|換句話說
+due to|Because of|由於
+because of|Gives the cause|因為
+thanks to|Because of, usually something good|多虧
+so far|Until now|到目前為止`;
+const mkRe=(b,verb)=>{const w=b.split(' ');const first=verb?'(?:'+[...vforms(w[0])].join('|')+')':w[0].replace(/-/g,'\\-');return new RegExp('\\b'+first+(w.length>1?'\\s+'+w.slice(1).map(x=>x.replace(/-/g,'\\-')).join('\\s+'):'')+'\\b','gi')};
+const COL=COL_RAW.split('\n').map(l=>{let[b,m,zh]=l.split('|');const v=b.startsWith('~');b=b.replace('~','');return{b,m,zh,re:mkRe(b,v)}});
+const LW=LW_RAW.split('\n').map(l=>{const[b,m,zh]=l.split('|');return{b,m,zh,re:mkRe(b,false)}});
+const RV=RV_RAW.split('\n').map(l=>{let[b,m,zh]=l.split('|');const only=b.startsWith('*');b=b.replace('*','');return{b,m,zh,only}});
+const RVBY={};for(const e of RV){const f=vforms(e.b);if(e.only){f.delete(e.b);[...f].filter(x=>/s$/.test(x)&&!/ed$/.test(x)).forEach(x=>f.delete(x))}for(const x of f)RVBY[x]=e}
+const DICT={p:PV,i:ID,k:COL,r:RV,l:LW};
 function annotatePara(text){text=text.replace(/\[\[|\]\]|\{\{|\}\}/g,'');const toks=[];const re=/[A-Za-z][A-Za-z'’-]*/g;let m;while(m=re.exec(text))toks.push({w:m[0].toLowerCase(),s:m.index,e:m.index+m[0].length});
 const brk=(a,b)=>/[^\s]/.test(text.slice(toks[a].e,toks[b].s));const cand=[];
 for(const id of ID){id.re.lastIndex=0;let x;while(x=id.re.exec(text))cand.push({g:[[x.index,x.index+x[0].length]],t:'i',b:id.b,len:x[0].length+1000})}
+for(const[arr,t,bonus]of[[COL,'k',800],[LW,'l',300]])for(const d of arr){d.re.lastIndex=0;let x;while(x=d.re.exec(text))cand.push({g:[[x.index,x.index+x[0].length]],t,b:d.b,len:x[0].length+bonus})}
+for(let i=0;i<toks.length;i++){const R=RVBY[toks[i].w];if(R)cand.push({g:[[toks[i].s,toks[i].e]],t:'r',b:R.b,len:toks[i].e-toks[i].s+100})}
 for(let i=0;i<toks.length;i++){const L=PVBY[toks[i].w];if(!L)continue;
 for(const e of L){const p=e.parts.slice(1);let ok=true;for(let k=0;k<p.length;k++){const j=i+1+k;if(j>=toks.length||toks[j].w!==p[k]||brk(j-1,j)){ok=false;break}}
 if(ok){const last=toks[i+p.length];cand.push({g:[[toks[i].s,last.e]],t:'p',b:e.b,len:last.e-toks[i].s+500});break}
@@ -691,9 +859,9 @@ const ann=paras.map(annotatePara);const all=[];ann.forEach((a,pi)=>sentences(a.t
 const freq={};for(const s of all)for(const w of s.txt.toLowerCase().match(/[a-z][a-z'-]+/g)||[])if(w.length>3&&!STOP.has(w))freq[w]=(freq[w]||0)+1;
 all.forEach((s,k)=>{const ws=s.txt.toLowerCase().match(/[a-z][a-z'-]+/g)||[];s.n=ws.length;s.score=ws.reduce((a,w)=>a+(freq[w]||0),0)/Math.sqrt(ws.length||1)+(k<2?3:0)+(s.si===0?1:0)});
 const core=all.filter(s=>s.n>=8&&s.n<=45).sort((a,b)=>b.score-a.score).slice(0,3);
-const gloss={},used={p:[],i:[]};
+const gloss={},used={p:[],i:[],k:[],r:[],l:[]};
 const out=ann.map((a,pi)=>{const ev=[];a.spans.forEach(sp=>{ev.push({pos:sp.s,o:3,str:`[[${sp.t}:`});ev.push({pos:sp.e,o:1,str:`|${sp.b}]]`});
-const d=(sp.t==='p'?PV:ID).find(x=>x.b===sp.b);if(d&&!gloss[sp.b]){const sen=all.find(s=>s.pi===pi&&s.s<=sp.s&&s.e>=sp.e);gloss[sp.b]={m:d.m,ex:sen?(sen.txt.length>180?sen.txt.slice(0,177)+'…':sen.txt):'',zh:d.zh};used[sp.t].push({b:sp.b,sp,pi,sen})}});
+const d=(DICT[sp.t]||[]).find(x=>x.b===sp.b);if(d&&!gloss[sp.b]){const sen=all.find(s=>s.pi===pi&&s.s<=sp.s&&s.e>=sp.e);gloss[sp.b]={m:d.m,ex:sen?(sen.txt.length>180?sen.txt.slice(0,177)+'…':sen.txt):'',zh:d.zh};used[sp.t].push({b:sp.b,sp,pi,sen})}});
 core.filter(c=>c.pi===pi).forEach(c=>{ev.push({pos:c.s,o:2,str:'{{'});ev.push({pos:c.e,o:0,str:'}}'})});
 ev.sort((x,y)=>x.pos-y.pos||x.o-y.o);let s='',k=0;for(const e of ev){s+=a.text.slice(k,e.pos)+e.str;k=e.pos}return s+a.text.slice(k)});
 const trim=(t,n)=>{const w=t.split(' ');return w.length>n?w.slice(0,n).join(' ')+'…':t};
@@ -753,7 +921,7 @@ saveDeck();s.i++;s.flip=false;review()})}
 /* wiring */
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
-document.addEventListener('click',e=>{if(!e.target.isConnected)return;if($('#sheet').classList.contains('open')&&!e.target.closest('#sheet')&&!e.target.closest('.pv,.id,.cs'))closeSheet()});
+document.addEventListener('click',e=>{if(!e.target.isConnected)return;if($('#sheet').classList.contains('open')&&!e.target.closest('#sheet')&&!e.target.closest('[data-t],.cs'))closeSheet()});
 
 async function boot(){S=Object.assign(S,LS.get('state')||{});deck=LS.get('deck')||[];lib=LS.get('arts')||[];render();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
