@@ -12,7 +12,7 @@ Saved phrases go into a **deck** with spaced-repetition review. XP, levels, a 50
 
 ## Use it
 
-1. Open the GitHub Pages link for this repo on your phone.
+1. Open https://grokc444.github.io/newsbite-app/ on your phone.
 2. Add it to your home screen (Safari: Share → Add to Home Screen; Chrome: ⋮ → Add to Home screen). It opens full screen like an app.
 3. Tap the gear → paste your Claude API key from [console.anthropic.com](https://console.anthropic.com/settings/keys).
 4. **Add** tab → paste a link → **Read it**.
@@ -31,7 +31,7 @@ Saved phrases go into a **deck** with spaced-repetition review. XP, levels, a 50
 
 ## Deploy
 
-Settings → Pages → Source: **Deploy from a branch** → Branch: `main` / `(root)` → Save. The site appears at `https://<user>.github.io/newsbite/` in about a minute.
+Settings → Pages → Source: **Deploy from a branch** → Branch: `main` / `(root)` → Save. The site appears at `https://grokc444.github.io/newsbite-app/` in about a minute.
 
 ## claude-ai/
 
