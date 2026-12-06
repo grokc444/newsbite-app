@@ -276,11 +276,18 @@ openSheet(`<div style="display:flex;justify-content:space-between;align-items:ce
 ${g.m?`<p style="margin:0 0 6px">${esc(g.m)}</p>`:'<p class="tiny">No meaning came back for this one.</p>'}${g.zh?`<p style="margin:0 0 6px;font-size:18px">${esc(g.zh)}</p>`:''}${g.ex?`<p class="tiny" style="font-style:italic;margin:0 0 12px">“${esc(g.ex)}”</p>`:''}
 <div style="display:flex;gap:8px"><button class="${inDeck(key)?'':'pri'}" id="sv" style="flex:1">${inDeck(key)?'In your deck':'Save to deck · +2 XP'}</button><button class="iconbtn" id="cx" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>`);
 $('#sv').onclick=()=>{if(inDeck(key)){deck=deck.filter(d=>d.k!==key);saveDeck();toast('Removed from deck')}else{deck.push({k:key,w,type,m:g.m||'',ex:g.ex||'',zh:g.zh||'',box:0,due:today(),src:a.title});saveDeck();gain(2,'saved')}showPhrase(a,w,k)};$('#cx').onclick=closeSheet}
-function showCore(a,el){const txt=el.textContent.trim(),zh=(a.coreZh||[])[+el.dataset.c]||'',key='s:'+txt.toLowerCase().slice(0,120);
+function shortCore(s){let t=' '+String(s).trim()+' ';
+t=t.replace(/\s*\([^)]*\)/g,'').replace(/\s+[—–]\s+[^—–]+?\s+[—–]\s+/g,' ').replace(/—[^—]+—/g,' ');
+t=' '+t.trim().replace(/^(?:On|In|At|After|Before|Last|This|Earlier|Later|During|Since|Meanwhile|However|Still|Now)\b[^,]{0,60},\s*/,'')+' ';
+t=t.replace(/,\s+(?:who|whom|whose|which|where|including|according to|known as|now|also|once|formerly|himself|herself|itself)\b[^,]*,/gi,' ');
+t=t.replace(/(?<=[A-Z][\w'’.-]*),\s+(?:a|an|the)\b[^,]{0,70},/g,' ');
+t=t.replace(/,\s+(?:who|whom|whose|which|including|according to)\b[^,]*?(?=[.!?]["”’]?\s*$)/i,'');
+t=t.replace(/\s{2,}/g,' ').replace(/\s+([,.!?])/g,'$1').trim();return t.charAt(0).toUpperCase()+t.slice(1)}
+function showCore(a,el){const txt=el.textContent.trim(),zh=(a.coreZh||[])[+el.dataset.c]||'',sh=(a.coreShort||[])[+el.dataset.c]||shortCore(txt),hasSh=sh.length<txt.length*0.85,key='s:'+txt.toLowerCase().slice(0,120);
 openSheet(`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="tag s" style="background:var(--cs);color:var(--xp)">Core sentence</span><button class="iconbtn" id="cx" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
-<p style="font:400 18px/1.6 Newsreader,Georgia,serif;margin:0 0 8px">${esc(txt)}</p>${zh?`<p style="font-size:18px;margin:0 0 12px">${esc(zh)}</p>`:'<p class="tiny">No translation came back for this one.</p>'}
+${hasSh?`<p class="tiny" style="margin:0 0 2px">The core</p><p style="font:500 20px/1.45 Newsreader,Georgia,serif;margin:0 0 12px">${esc(sh)}</p><p class="tiny" style="margin:0 0 2px">Full sentence</p><p style="font:400 16px/1.6 Newsreader,Georgia,serif;margin:0 0 10px;color:var(--mut)">${esc(txt)}</p>`:`<p style="font:400 18px/1.6 Newsreader,Georgia,serif;margin:0 0 8px">${esc(txt)}</p>`}${zh?`<p style="font-size:18px;margin:0 0 12px">${esc(zh)}</p>`:'<p class="tiny">No translation came back for this one.</p>'}
 <button class="${inDeck(key)?'':'pri'}" id="sv" style="width:100%">${inDeck(key)?'In your deck':'Save sentence · +2 XP'}</button>`);
-$('#sv').onclick=()=>{if(inDeck(key)){deck=deck.filter(d=>d.k!==key);saveDeck()}else{deck.push({k:key,w:txt,type:'sentence',m:'',ex:'',zh,box:0,due:today(),src:a.title});saveDeck();gain(2,'saved')}showCore(a,el)};$('#cx').onclick=closeSheet}
+$('#sv').onclick=()=>{if(inDeck(key)){deck=deck.filter(d=>d.k!==key);saveDeck()}else{deck.push({k:key,w:txt,type:'sentence',m:hasSh?'Core: '+sh:'',ex:'',zh,box:0,due:today(),src:a.title});saveDeck();gain(2,'saved')}showCore(a,el)};$('#cx').onclick=closeSheet}
 function openSheet(h){$('#sheetIn').innerHTML=h;$('#sheet').classList.add('open')}
 function closeSheet(){$('#sheet').classList.remove('open')}
 
@@ -304,7 +311,7 @@ if($('#dn'))$('#dn').onclick=()=>{bv=null;render()}}
 const PROMPT=`You turn a pasted news article into a clean, annotated reader view for an English learner whose first language is Cantonese.
 The text was copied from a web page and may include ads, menus, cookie notices, newsletter prompts, photo captions, share buttons, related-story links, author bios and comments. Remove all of that. Keep only the headline and the article body.
 Return ONLY a JSON object, no other text:
-{"title":string,"source":string,"removed":string,"spin":string,"paras":[string],"gloss":{"<base form>":{"m":string,"ex":string,"zh":string}},"coreZh":[string],"bites":[string],"quiz":[{"q":string,"o":[string,string,string],"a":number}]}
+{"title":string,"source":string,"removed":string,"spin":string,"paras":[string],"gloss":{"<base form>":{"m":string,"ex":string,"zh":string}},"coreZh":[string],"coreShort":[string],"bites":[string],"quiz":[{"q":string,"o":[string,string,string],"a":number}]}
 Rules:
 - paras: the article body paragraphs in order, keeping the original wording. Do not summarize or shorten.
 - Mark every phrasal verb as [[p:words exactly as written|base form]], e.g. [[p:dropped out|drop out]]. For a split phrasal verb, mark each part with the same base form, e.g. [[p:sort|sort out]] it [[p:out|sort out]].
@@ -316,6 +323,7 @@ Rules:
 - Wrap the 2 to 4 sentences that carry the article's main point in {{ and }}. [[ ]] markers may sit inside {{ }}, never the other way round.
 - gloss: one entry for every base form you marked. m = plain-English meaning under 12 words (for reporting verbs and linking words, the shade of meaning or job, e.g. "says it's true without proof", "adds a contrast"); ex = a new everyday example sentence; zh = Traditional Chinese meaning.
 - coreZh: natural Traditional Chinese (Hong Kong usage) translation of each {{ }} sentence, in order.
+- coreShort: for each {{ }} sentence, in order, its bare core in plain English: who did what, with side details (who-clauses, job titles, extra dates and places) removed. Under 15 words. Example: "Dan Holler, who serves as counselor of the State Department, announced Friday that he intends to resign." becomes "Dan Holler announced Friday that he intends to resign."
 - bites: 3 to 5 punchy plain-English cards, each under 30 words, that tell the story. The first one hooks.
 - quiz: 2 questions on facts in the article, 3 options each, a = index of the correct option.
 - source: the publication name if visible, else "".
@@ -328,7 +336,7 @@ function check(o){if(!o||typeof o!=='object')throw new Error('bad');const str=v=
 const paras=(Array.isArray(o.paras)?o.paras:[]).filter(p=>typeof p==='string'&&p.trim());if(!paras.length)throw new Error('empty');
 const gloss={};if(o.gloss&&typeof o.gloss==='object')for(const[k,v]of Object.entries(o.gloss)){if(v&&typeof v==='object')gloss[k]={m:str(v.m),ex:str(v.ex),zh:str(v.zh)}}
 const quiz=(Array.isArray(o.quiz)?o.quiz:[]).filter(q=>q&&typeof q.q==='string'&&Array.isArray(q.o)&&q.o.length>=2&&Number.isInteger(q.a)&&q.a>=0&&q.a<q.o.length).map(q=>({q:q.q,o:q.o.map(String),a:q.a}));
-return{title:str(o.title)||'Untitled article',source:str(o.source),removed:str(o.removed),spin:str(o.spin),paras,gloss,coreZh:(Array.isArray(o.coreZh)?o.coreZh:[]).map(String),bites:(Array.isArray(o.bites)?o.bites:[]).filter(b=>typeof b==='string').slice(0,6),quiz:quiz.slice(0,3)}}
+return{title:str(o.title)||'Untitled article',source:str(o.source),removed:str(o.removed),spin:str(o.spin),paras,gloss,coreZh:(Array.isArray(o.coreZh)?o.coreZh:[]).map(String),coreShort:(Array.isArray(o.coreShort)?o.coreShort:[]).map(String),bites:(Array.isArray(o.bites)?o.bites:[]).filter(b=>typeof b==='string').slice(0,6),quiz:quiz.slice(0,3)}}
 const STEPS=['Sweeping out ads and menus','Finding phrasal verbs','Spotting idioms','Picking the core sentences','Writing bites and a quiz'];
 const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
