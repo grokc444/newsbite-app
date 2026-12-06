@@ -204,7 +204,7 @@ let filt={p:true,i:true,c:true},draft={text:'',url:'',link:'',open:false};
 
 /* storage: everything stays in this browser */
 const LS={get(k){try{return JSON.parse(localStorage.getItem('nb_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('nb_'+k,JSON.stringify(v));return true}catch(e){return false}}};
-let K=Object.assign({key:'',model:'claude-sonnet-5-5'},LS.get('k')||{});
+let K=Object.assign({key:'',model:'claude-sonnet-5-5',engine:'free'},LS.get('k')||{});
 const saveState=()=>LS.set('state',S);
 const saveDeck=()=>{LS.set('deck',deck);badge()};
 function saveArt(){if(!LS.set('arts',lib))toast('Phone storage full. Remove a few articles.')}
@@ -275,12 +275,12 @@ $('#ry').onclick=async()=>{await delArt(a);cur=null;render();toast('Article remo
 function inDeck(k){return deck.some(d=>d.k===k)}
 function showPhrase(a,w,k){const g=gl(a,w)||{m:'',ex:'',zh:''},key=w.toLowerCase(),type=k==='p'?'phrasal verb':'idiom';
 openSheet(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><b style="font:500 22px/1.2 Newsreader,Georgia,serif">${esc(w)}</b><span class="tag ${k}">${type}</span></div>
-${g.m?`<p style="margin:0 0 6px">${esc(g.m)}</p>`:'<p class="tiny">No meaning came back for this one.</p>'}${g.zh?`<p style="margin:0 0 6px;font-size:18px">${esc(g.zh)}</p>`:''}${g.ex?`<p class="tiny" style="font-style:italic;margin:0 0 12px">“${esc(g.ex)}”</p>`:''}
+${g.m?`<p style="margin:0 0 6px">${esc(g.m)}</p>`:'<p class="tiny">No meaning came back for this one.</p>'}${g.zh?`<p style="margin:0 0 6px;font-size:18px">${esc(g.zh)}</p>`:''}${g.ex?`<p class="tiny" style="font-style:italic;margin:0 0 12px">${a.free?'In the article: ':''}“${esc(g.ex)}”</p>`:''}
 <div style="display:flex;gap:8px"><button class="${inDeck(key)?'':'pri'}" id="sv" style="flex:1">${inDeck(key)?'In your deck':'Save to deck · +2 XP'}</button><button class="iconbtn" id="cx" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>`);
 $('#sv').onclick=()=>{if(inDeck(key)){deck=deck.filter(d=>d.k!==key);saveDeck();toast('Removed from deck')}else{deck.push({k:key,w,type,m:g.m||'',ex:g.ex||'',zh:g.zh||'',box:0,due:today(),src:a.title});saveDeck();gain(2,'saved')}showPhrase(a,w,k)};$('#cx').onclick=closeSheet}
 function showCore(a,el){const txt=el.textContent.trim(),zh=(a.coreZh||[])[+el.dataset.c]||'',key='s:'+txt.toLowerCase().slice(0,120);
 openSheet(`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="tag s" style="background:var(--cs);color:var(--xp)">Core sentence</span><button class="iconbtn" id="cx" aria-label="Close"><svg class="ic"><use href="#i-x"/></svg></button></div>
-<p style="font:400 18px/1.6 Newsreader,Georgia,serif;margin:0 0 8px">${esc(txt)}</p>${zh?`<p style="font-size:18px;margin:0 0 12px">${esc(zh)}</p>`:'<p class="tiny">No translation came back for this one.</p>'}
+<p style="font:400 18px/1.6 Newsreader,Georgia,serif;margin:0 0 8px">${esc(txt)}</p>${zh?`<p style="font-size:18px;margin:0 0 12px">${esc(zh)}</p>`:`<p style="margin:0 0 12px"><a href="https://translate.google.com/?sl=en&tl=zh-TW&op=translate&text=${encodeURIComponent(txt)}" target="_blank" rel="noopener" style="color:var(--xp)">Translate to Chinese ↗</a></p>`}
 <button class="${inDeck(key)?'':'pri'}" id="sv" style="width:100%">${inDeck(key)?'In your deck':'Save sentence · +2 XP'}</button>`);
 $('#sv').onclick=()=>{if(inDeck(key)){deck=deck.filter(d=>d.k!==key);saveDeck()}else{deck.push({k:key,w:txt,type:'sentence',m:'',ex:'',zh,box:0,due:today(),src:a.title});saveDeck();gain(2,'saved')}showCore(a,el)};$('#cx').onclick=closeSheet}
 function openSheet(h){$('#sheetIn').innerHTML=h;$('#sheet').classList.add('open')}
@@ -348,8 +348,9 @@ let o;try{o=JSON.parse(m[0])}catch(e){throw{code:'parse'}}if(o&&o.error&&!o.para
 const STEPS={link:['Reading the page','Retelling it in clear English','Finding phrasal verbs and idioms','Picking the core sentences','Writing bites and a quiz'],paste:['Sweeping out ads and menus','Finding phrasal verbs','Spotting idioms','Picking the core sentences','Writing bites and a quiz']};
 function add(){const m=$('#main');
 if(busyClean){const st=STEPS[busyClean.mode];m.innerHTML=`<h1>${busyClean.mode==='link'?'Reading your link':'Cleaning it up'}</h1><p class="sub">Usually 20 to 60 seconds.</p><ul class="steps">${st.map((s,j)=>`<li class="${j<busyClean.step?'ok':j===busyClean.step?'on':''}">${j<busyClean.step?'<svg class="ic"><use href="#i-check"/></svg>':j===busyClean.step?'<span class="spin"></span>':'<span style="width:20px"></span>'}${s}</li>`).join('')}</ul><button id="ab">Cancel</button>`;$('#ab').onclick=()=>busyClean.ctl.abort();return}
-if(!K.key){m.innerHTML=`<h1>Add an article</h1><div class="empty"><h2>One-time setup</h2><p class="sub" style="margin-bottom:12px">NewsBite uses your own Claude API key to read links. Add it once in Settings.</p><button class="pri" id="gs"><svg class="ic"><use href="#i-gear"/></svg> Open settings</button></div>`;$('#gs').onclick=()=>go('set');return}
-m.innerHTML=`<h1>Add an article</h1><p class="sub">Drop in a link. Claude reads it, retells it in clear English, and marks the phrasal verbs, idioms, and core sentences.</p>
+if(K.engine==='claude'&&!K.key){m.innerHTML=`<h1>Add an article</h1><div class="empty"><h2>Claude mode needs a key</h2><p class="sub" style="margin-bottom:12px">Add your Claude API key in Settings, or switch back to the free built-in mode there.</p><button class="pri" id="gs"><svg class="ic"><use href="#i-gear"/></svg> Open settings</button></div>`;$('#gs').onclick=()=>go('set');return}
+m.innerHTML=`<h1>Add an article</h1><p class="sub">${K.engine==='claude'?'Drop in a link. Claude reads it, retells it in clear English, and marks the phrasal verbs, idioms, and core sentences.':'Drop in a link. NewsBite pulls the article, strips the clutter, and marks the phrasal verbs, idioms, and core sentences. Free, no key needed.'}</p>
+<p class="tiny" style="margin:-8px 0 14px">${K.engine==='claude'?'Claude mode · uses API credits':'Free mode'} · <a href="#" id="chg" style="color:var(--xp)">change</a></p>
 <label class="tiny" for="lk">Article link</label>
 <div style="display:flex;gap:8px;margin-bottom:6px"><input type="url" id="lk" placeholder="https://www.example.com/story" value="${esc(draft.link||'')}" style="margin:0;flex:1"><button class="pri" id="lkgo">Read it</button></div><div id="lker"></div>
 <details id="pd" style="margin-top:28px" ${draft.open?'open':''}><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mut);font-size:14px">Or paste the full text to keep the original wording</summary>
@@ -360,6 +361,7 @@ m.innerHTML=`<h1>Add an article</h1><p class="sub">Drop in a link. Claude reads 
 const lk=$('#lk'),lerr=t=>$('#lker').innerHTML=t?`<p class="err">${esc(t)}</p>`:'';
 lk.oninput=()=>{draft.link=lk.value;lerr('')};lk.onkeydown=e=>{if(e.key==='Enter')$('#lkgo').click()};
 $('#lkgo').onclick=()=>{const v=lk.value.trim();if(!/^https?:\/\/\S+\.\S+/.test(v)){lerr('Paste a full link that starts with https://');lk.focus();return}clean('link',v)};
+$('#chg').onclick=e=>{e.preventDefault();go('set')};
 $('#pd').ontoggle=()=>{draft.open=$('#pd').open};
 const tx=$('#tx'),cc=$('#cc'),cnt=()=>{const n=tx.value.length;cc.textContent=n?`${n.toLocaleString()} characters${n>15000?' · only the first 15,000 are used':''}`:''};cnt();
 tx.oninput=()=>{draft.text=tx.value;cnt();$('#er').innerHTML=''};$('#u').oninput=e=>draft.url=e.target.value;
@@ -367,19 +369,339 @@ $('#clr').onclick=()=>{draft.text='';draft.url='';add()};
 $('#go').onclick=()=>{const t=tx.value.trim();if(t.length<200){$('#er').innerHTML='<p class="err">Paste the full article text first. That looks too short.</p>';tx.focus();return}clean('paste',t)}}
 async function clean(mode,val){const ctl=new AbortController();busyClean={step:0,ctl,mode};add();
 const tm=setInterval(()=>{if(busyClean&&busyClean.step<4){busyClean.step++;if(view==='add')add()}},7000);let out=null,err='';
-try{out=await callClaude(mode==='link'?LINK(val):PASTE+val.slice(0,15000)+'\n"""',mode==='link',ctl.signal)}
-catch(e){err=ctl.signal.aborted?'':e&&e.code==='key'?'Your API key was rejected. Check it in Settings.':e&&e.code==='rate'?'Too many requests. Wait a minute and try again.':e&&e.code==='busy'?'Claude is busy right now. Try again in a minute.':e&&e.code==='long'?'That article is too long. Try pasting a shorter part.':e&&e.code==='fetch'?'Couldn’t read that page'+(e.msg?' ('+e.msg+')':'')+'. Try pasting the text instead.':e&&e.code==='api'?'Claude API error: '+(e.msg||'unknown'):e instanceof TypeError?'Network error. Check your connection and try again.':'Something went wrong reading that. Try again.'}
+try{if(K.engine==='claude')out=await callClaude(mode==='link'?LINK(val):PASTE+val.slice(0,15000)+'\n"""',mode==='link',ctl.signal);
+else{const c=mode==='link'?await fetchFree(val,ctl.signal):cleanRaw(val);if(!c.paras.length)throw{code:'fetch',msg:'no article text found'};out=buildFree(c.title,c.paras,c.removed,mode==='link'?host(val):'')}}
+catch(e){err=ctl.signal.aborted?'':e&&e.code==='key'?'Your API key was rejected. Check it in Settings.':e&&e.code==='rate'?'Too many requests. Wait a minute and try again.':e&&e.code==='busy'?'Claude is busy right now. Try again in a minute.':e&&e.code==='long'?'That article is too long. Try pasting a shorter part.':e&&e.code==='fetch'?(mode==='paste'?'Couldn’t find article text in that. Paste the whole article.':'Couldn’t read that page'+(e.msg?' ('+e.msg+')':'')+'. Some sites block this: open it, copy all, and paste below.'):e&&e.code==='api'?'Claude API error: '+(e.msg||'unknown'):e instanceof TypeError?'Network error. Check your connection and try again.':'Something went wrong reading that. Try again.'}
 clearInterval(tm);busyClean=null;
 if(out){const url=mode==='link'?val:(/^https:\/\//.test(draft.url.trim())?draft.url.trim():'');
-const a=Object.assign({id:'a'+Date.now(),t:Date.now(),day:today(),url,retold:mode==='link'},out);lib.unshift(a);if(lib.length>60)lib.pop();saveArt();
+const a=Object.assign({id:'a'+Date.now(),t:Date.now(),day:today(),url,retold:mode==='link'&&K.engine==='claude'},out);lib.unshift(a);if(lib.length>60)lib.pop();saveArt();
 if(mode==='link')draft.link='';else{draft.text='';draft.url=''}gain(5,'article added');view='read';cur=a;
 document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v==='read'?'page':'false'));render();scrollTo(0,0);return}
 if(view==='add'){add();if(err)$(mode==='link'?'#lker':'#er').innerHTML=`<p class="err">${esc(err)}</p>`}}
 
+/* free engine: built-in dictionary (no API key) */
+const PV_RAW=`back down|To stop insisting on something|讓步；退讓
+back off|To stop pressuring someone|退後；不再施壓
+back up|To support or confirm|支持；證實
+blow up|To explode, or to suddenly get angry|爆炸；大發脾氣
+break down|To stop working; to lose control of feelings|故障；崩潰
+break into|To enter a place by force|闖入
+break out|To start suddenly, like a war or fire|爆發
+break up|To end a relationship or split apart|分手；解散
+bring about|To cause something to happen|引起；導致
+bring back|To return or restore|帶回；恢復
+bring down|To make something fall or get lower|使倒台；降低
+bring in|To introduce, or to earn money|引進；賺取
+bring up|To mention a topic|提起
+build up|To increase little by little|逐漸增加
+call for|To publicly ask for something|呼籲；要求
+call off|To cancel|取消
+call on|To formally ask someone to do something|呼籲；要求（某人）
+call out|To publicly criticize|公開批評
+calm down|To become less upset|冷靜下來
+carry on|To continue|繼續
+carry out|To do or complete a task|執行；進行
+catch up|To reach the same level as others|趕上
+check out|To look at something|查看
+cheer up|To become happier|振作起來
+clamp down|To act strictly to stop something|嚴厲打擊
+clean up|To make clean or tidy|清理
+come across|To find by chance|偶然發現
+come back|To return|回來
+come down to|To depend mainly on|歸根究底取決於
+come forward|To offer help or information|挺身而出；主動提供
+come out|To be published or revealed; to end up|發表；公開；結果是
+come up|To be mentioned, or to happen|被提及；出現
+come up with|To think of an idea|想出
+come around|To change your mind and agree|回心轉意
+count on|To rely on|依靠
+cover up|To hide a mistake or crime|掩蓋
+crack down|To act strictly against something|嚴厲打擊
+cut back|To reduce|削減
+cut back on|To use or do less of|減少
+cut down on|To reduce the amount of|減少
+cut off|To stop a supply, or to disconnect|切斷
+deal with|To handle a problem|處理
+die down|To become less strong|逐漸平息
+do away with|To get rid of|廢除
+drag on|To last too long|拖延
+draw up|To prepare a written plan|起草
+drive up|To make prices rise|推高
+drop out|To quit before finishing|退出
+end up|To finally be in a situation|最終
+face up to|To accept a hard fact|勇敢面對
+fall apart|To break into pieces; to fail|瓦解
+fall behind|To fail to keep up|落後
+fall through|To fail to happen|落空
+figure out|To understand or solve|弄明白
+fill in|To complete a form; to replace someone|填寫；代替
+find out|To discover information|發現；查明
+follow up|To take further action|跟進
+get across|To communicate an idea|傳達
+get along|To have a good relationship|相處融洽
+get away with|To avoid punishment|逃脫懲罰
+get back|To return|回來
+get by|To manage with very little|勉強應付
+get over|To recover from|克服；恢復
+get rid of|To remove or throw away|擺脫；丟掉
+get through|To survive a hard time|度過
+give away|To give for free; to reveal a secret|送出；洩露
+give back|To return|歸還
+give in|To stop resisting|屈服
+give up|To stop trying|放棄
+go ahead|To proceed|進行
+go back|To return|回去
+go down|To decrease|下降
+go on|To continue; to happen|繼續；發生
+go over|To review carefully|仔細檢查
+go through|To experience something hard|經歷
+go up|To increase|上升
+grow up|To become an adult|長大
+hand out|To give to many people|分發
+hand over|To give control to someone|移交
+hang on|To wait; to hold tightly|稍等；抓緊
+head off|To prevent|阻止
+hit back|To respond to an attack|反擊
+hold back|To hesitate, or to stop something|猶豫；阻止
+hold off|To delay|推遲
+hold on|To wait|等一下
+hold up|To delay; to stay strong|耽擱；撐住
+keep up|To continue at the same pace|跟上；保持
+kick off|To start|開始
+lay off|To end workers' jobs|裁員
+lead to|To cause|導致
+leave out|To not include|遺漏
+let down|To disappoint|使失望
+line up|To arrange|安排
+live up to|To be as good as expected|達到（期望）
+lock down|To restrict movement|封鎖
+look after|To take care of|照顧
+look for|To search for|尋找
+look forward to|To feel excited about something coming|期待
+look into|To investigate|調查
+look up|To search for information; to improve|查找；好轉
+make up|To invent; to form a part of|編造；組成
+make up for|To compensate for|彌補
+miss out|To lose a chance|錯過
+move on|To start something new|向前看；繼續
+open up|To become available; to talk openly|開放；敞開心扉
+own up to|To admit a mistake|承認
+pass away|To die|去世
+pay off|To succeed; to finish paying|取得成功；還清
+pick up|To lift; to collect; to improve|拿起；接；好轉
+play down|To make seem less important|淡化
+point out|To mention or show|指出
+point to|To give as a reason or evidence|指出（作為理由）
+pull off|To succeed at something hard|成功做到
+pull out|To withdraw|退出；撤出
+push back|To resist; to delay|反對；推遲
+push for|To strongly ask for|極力爭取
+put forward|To suggest|提出
+put off|To delay|推遲
+put out|To stop a fire; to publish|撲滅；發布
+put up with|To tolerate|忍受
+ramp up|To increase|加大；增加
+rule out|To exclude a possibility|排除
+run into|To meet by chance; to face problems|偶遇；遇到（問題）
+run out of|To use all of something|用完
+run out|To have none left|用完
+scale back|To reduce|縮減
+set aside|To save for later|留出
+set off|To start a trip; to cause|出發；引發
+set out|To begin; to explain clearly|著手；闡明
+set up|To start or establish|建立；設立
+settle down|To become calm or stable|安頓下來
+show up|To arrive|出現；到場
+shut down|To close|關閉
+sign up|To register|報名
+single out|To choose one for special attention|挑出
+slow down|To reduce speed|減慢
+sort out|To fix or settle|解決；處理好
+speak out|To give an opinion publicly|公開表態
+speak up|To say what you think|說出意見
+spell out|To explain clearly|詳細說明
+stand by|To support; to be ready|支持；待命
+stand down|To resign|下台；辭職
+stand out|To be easy to notice|突出
+stand up for|To defend|維護
+step down|To leave a position|下台；辭職
+step in|To get involved|介入
+step up|To increase effort|加強
+stick to|To keep doing or following|堅持
+take back|To withdraw words; to return|收回；退回
+take down|To remove|拆除；撤下
+take off|To leave the ground; to suddenly succeed|起飛；迅速成功
+take on|To accept a challenge|承擔
+take over|To take control|接管
+take up|To start doing; to use space|開始從事；佔用
+tear down|To demolish|拆除
+think over|To consider carefully|仔細考慮
+throw out|To discard; to reject|丟掉；駁回
+touch on|To mention briefly|略微提及
+turn around|To improve a bad situation|扭轉
+turn down|To refuse|拒絕
+turn into|To become|變成
+turn out|To end up being|結果是
+turn to|To go to for help|求助於
+turn up|To appear|出現
+use up|To finish completely|用完
+walk away|To leave a situation|離開；放手
+walk back|To take back something you said|收回（言論）
+watch out|To be careful|小心
+wear off|To fade|逐漸消失
+weigh in|To give an opinion|發表意見
+wind down|To gradually end|逐步結束
+wipe out|To destroy completely|徹底摧毀
+work on|To spend time improving|致力於
+work out|To solve; to succeed|解決；成功
+wrap up|To finish|結束
+write off|To dismiss as a failure|勾銷；認定失敗`;
+const ID_RAW=`up in the air|Not decided yet|懸而未決
+on hold|Paused; waiting|暫停；擱置
+a mixed bag|A mix of good and bad|好壞參半
+~tip the balance|To be the deciding factor|起決定性作用
+the ball is in|It's now someone's turn to act|輪到某人行動
+~break the ice|To make people feel relaxed|打破僵局
+~bite the bullet|To bravely do something unpleasant|咬緊牙關
+~call the shots|To be in control|發號施令
+~cross the line|To go too far|越界
+~draw the line|To set a limit|劃清界線
+~face the music|To accept the consequences|承擔後果
+~get the ball rolling|To start something|開始行動
+~hit the ground running|To start fast and well|迅速投入
+~jump the gun|To act too early|操之過急
+~keep an eye on|To watch carefully|留意
+~miss the boat|To lose a chance|錯失良機
+~pass the buck|To shift the blame|推卸責任
+~pull the plug|To stop something|叫停
+~rock the boat|To cause trouble|興風作浪
+~see eye to eye|To agree|意見一致
+~set the record straight|To correct a false story|澄清事實
+~sit on the fence|To avoid choosing a side|騎牆；保持中立
+~take a toll|To cause damage over time|造成損害
+~take the lead|To go first or take charge|帶頭
+~turn a blind eye|To ignore something wrong|視而不見
+~weather the storm|To survive a hard time|渡過難關
+~raise eyebrows|To surprise people|令人驚訝
+~make headlines|To be in the news|成為頭條
+~foot the bill|To pay|買單
+~go back to the drawing board|To start over|重新開始
+~hang in the balance|To be uncertain|懸而未決
+~come to a head|To reach a crisis point|到了緊要關頭
+~gain ground|To make progress|取得進展
+~lose ground|To fall behind|失去優勢
+~shed light on|To help explain|闡明
+~stand firm|To refuse to change|堅持立場
+~move the needle|To make a noticeable difference|產生明顯影響
+~fall short|To fail to reach a goal|未達到
+~add fuel to the fire|To make a bad situation worse|火上加油
+~walk a fine line|To balance carefully|小心拿捏
+~hold the line|To keep a position firmly|堅守底線
+~level the playing field|To make things fair|創造公平環境
+~test the waters|To try before committing|試水溫
+~throw in the towel|To give up|認輸
+~call it quits|To stop|結束；放棄
+~keep a low profile|To avoid attention|保持低調
+~make ends meet|To have just enough money|收支平衡
+~cut corners|To do something cheaply or badly|偷工減料
+~get cold feet|To get nervous and back out|臨陣退縮
+~go viral|To spread fast online|爆紅
+~pay the price|To suffer the consequences|付出代價
+~take center stage|To become the focus|成為焦點
+~steal the show|To get the most attention|搶盡風頭
+~have a say|To have some influence|有發言權
+~turn the tide|To reverse a trend|扭轉局勢
+~ring a bell|To sound familiar|聽起來耳熟
+behind closed doors|In private|私下；閉門
+at stake|At risk|處於危險中
+in the long run|Over a long time|從長遠來看
+on the table|Being considered|在考慮之中
+off the table|No longer being considered|不再考慮
+on the line|At risk|岌岌可危
+on the rise|Increasing|正在上升
+under fire|Being criticized|受到抨擊
+in the wake of|Right after an event|在…之後
+a long shot|Unlikely to succeed|希望渺茫
+a wake-up call|A warning that makes people act|警鐘
+the bottom line|The most important fact|最重要的是
+the tip of the iceberg|A small part of a bigger problem|冰山一角
+a game changer|Something that changes things a lot|改變局面的事物
+a red flag|A warning sign|警號
+back to square one|Back to the start|回到原點
+razor-thin|Extremely small, like a margin|極微小的
+neck and neck|Very close in a race|不相上下
+over and done with|Completely finished|完全結束
+early days|Too soon to know|言之尚早
+in hot water|In trouble|陷入困境
+the last straw|The final problem that makes you act|最後一根稻草
+up for grabs|Available to anyone|人人有機會得到
+at a crossroads|At a point of big decision|處於十字路口`;
+const IRR={go:'went,gone',come:'came',take:'took,taken',get:'got,gotten',give:'gave,given',put:'put',set:'set',make:'made',bring:'brought',break:'broke,broken',run:'ran',hold:'held',keep:'kept',cut:'cut',find:'found',fall:'fell,fallen',stand:'stood',throw:'threw,thrown',show:'showed,shown',lay:'laid',pay:'paid',shut:'shut',wear:'wore,worn',wind:'wound',speak:'spoke,spoken',catch:'caught',think:'thought',leave:'left',let:'let',hang:'hung',draw:'drew,drawn',drive:'drove,driven',grow:'grew,grown',hit:'hit',lead:'led',sell:'sold',tear:'tore,torn',blow:'blew,blown',build:'built',deal:'dealt',see:'saw,seen',win:'won',bite:'bit,bitten',sit:'sat',spell:'spelled,spelt',light:'lit',lose:'lost',meet:'met',do:'did,done',have:'had',shed:'shed',steal:'stole,stolen',ring:'rang,rung',fight:'fought',stick:'stuck',feel:'felt',rise:'rose,risen',fly:'flew,flown',begin:'began,begun',say:'said',tell:'told'};
+const DBL=new Set('drop stop step pin plan slip dig run get put set sit cut shut hit let win shed jog wrap'.split(' '));
+function vforms(v){const f=new Set([v]);
+f.add(/(s|sh|ch|x|z|o)$/.test(v)?v+'es':/[^aeiou]y$/.test(v)?v.slice(0,-1)+'ies':v+'s');
+f.add(v.endsWith('ie')?v.slice(0,-2)+'ying':DBL.has(v)?v+v.slice(-1)+'ing':(/[^e]e$/.test(v)&&v!=='be')?v.slice(0,-1)+'ing':v+'ing');
+if(IRR[v])IRR[v].split(',').forEach(x=>f.add(x));else f.add(v.endsWith('e')?v+'d':/[^aeiou]y$/.test(v)?v.slice(0,-1)+'ied':DBL.has(v)?v+v.slice(-1)+'ed':v+'ed');return f}
+const PV=PV_RAW.split('\n').map(l=>{const[b,m,zh]=l.split('|');return{b,m,zh,parts:b.split(' ')}}).sort((a,b)=>b.parts.length-a.parts.length);
+const PVBY={};for(const e of PV)for(const f of vforms(e.parts[0]))(PVBY[f]=PVBY[f]||[]).push(e);
+const ID=ID_RAW.split('\n').map(l=>{let[b,m,zh]=l.split('|');const verb=b.startsWith('~');b=b.replace('~','');const w=b.split(' ');
+const first=verb?'(?:'+[...vforms(w[0])].join('|')+')':w[0].replace(/-/g,'\\-');
+return{b,m,zh,re:new RegExp('\\b'+first+(w.length>1?'\\s+'+w.slice(1).map(x=>x.replace(/-/g,'\\-')).join('\\s+'):'')+'\\b','gi')}});
+const SEP=new Set(['up','down','out','off','in','on','over','back','away','around','through']);
+const PRON=new Set(['it','them','him','her','me','us','you','this','that','everything','something','things']);
+const DET=new Set(['the','a','an','his','her','their','its','our','my','your','this','that','these','those']);
+const STOP=new Set('the a an and or but if of to in on at for with by from as is are was were be been being it its this that these those he she they we you i his her their our your my not no so than then there here what which who whom whose when where why how all any each more most some such only own same too very can will just should would could may might must said says say also about after before into over under again further once out up down off new one two three year years has have had do does did more than said mr ms percent'.split(' '));
+const LOADED=['slams','slammed','blasts','blasted','destroys','destroyed','rips','torches','shreds','eviscerates','humiliates','meltdown','chaos','disaster','shocking','bombshell','outrage','furious','radical','extremist','scheme','scandal','exposed','admits','epic','brutal','unhinged','crushing','stunning','explosive','panic','caught','smackdown','owns','owned','war on'];
+function annotatePara(text){text=text.replace(/\[\[|\]\]|\{\{|\}\}/g,'');const toks=[];const re=/[A-Za-z][A-Za-z'’-]*/g;let m;while(m=re.exec(text))toks.push({w:m[0].toLowerCase(),s:m.index,e:m.index+m[0].length});
+const brk=(a,b)=>/[^\s]/.test(text.slice(toks[a].e,toks[b].s));const cand=[];
+for(const id of ID){id.re.lastIndex=0;let x;while(x=id.re.exec(text))cand.push({g:[[x.index,x.index+x[0].length]],t:'i',b:id.b,len:x[0].length+1000})}
+for(let i=0;i<toks.length;i++){const L=PVBY[toks[i].w];if(!L)continue;
+for(const e of L){const p=e.parts.slice(1);let ok=true;for(let k=0;k<p.length;k++){const j=i+1+k;if(j>=toks.length||toks[j].w!==p[k]||brk(j-1,j)){ok=false;break}}
+if(ok){const last=toks[i+p.length];cand.push({g:[[toks[i].s,last.e]],t:'p',b:e.b,len:last.e-toks[i].s+500});break}
+if(p.length===1&&SEP.has(p[0])){for(const gap of [1,2]){const j=i+gap+1;if(j>=toks.length)break;let bad=false;for(let k=i;k<j;k++)if(brk(k,k+1))bad=true;if(bad)break;
+const gw=toks.slice(i+1,j).map(t=>t.w);const gapOk=gap===1?PRON.has(gw[0]):DET.has(gw[0])&&!SEP.has(gw[1]);
+if(gapOk&&toks[j].w===p[0]){cand.push({g:[[toks[i].s,toks[i].e],[toks[j].s,toks[j].e]],t:'p',b:e.b,len:toks[j].e-toks[i].s});ok=true;break}}if(ok)break}}}
+cand.sort((a,b)=>b.len-a.len);const taken=[],acc=[];
+for(const c of cand){if(c.g.some(([s,e])=>taken.some(([S,E])=>s<E&&e>S)))continue;c.g.forEach(r=>taken.push(r));acc.push(c)}
+return{text,spans:acc.flatMap(c=>c.g.map(([s,e])=>({s,e,t:c.t,b:c.b})))}}
+function sentences(text){const out=[];const re=/[^.!?]+(?:[.!?]+["”’)]*|$)/g;let m;while(m=re.exec(text)){if(!m[0].trim()){if(re.lastIndex>=text.length)break;continue}const lead=m[0].length-m[0].trimStart().length;const s=m.index+lead,e=m.index+m[0].trimEnd().length;if(e>s)out.push({s,e,txt:text.slice(s,e)});if(re.lastIndex>=text.length)break}return out}
+function cleanRaw(raw){let t=String(raw).replace(/\r/g,'');
+t=t.replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/^#{1,6}\s*/gm,'').replace(/\*\*([^*]+)\*\*/g,'$1').replace(/^\s*[-*+]\s+/gm,'').replace(/^>\s?/gm,'');
+const JUNK=/(advertisement|subscribe|sign up|newsletter|cookie|privacy policy|terms of (use|service)|all rights reserved|©|share this|share on|follow us|read more|related:|recommended for you|click here|log in|sign in|download the app|getty images|photo:|image:|credit:|watch:|listen:|skip to)/i;
+const lines=t.split(/\n+/).map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);let title='',removed=0;const body=[],seen=new Set();
+for(const l of lines){const n=l.split(' ').length;if(!title&&n>=3&&n<=25&&!JUNK.test(l)&&!/^https?:/.test(l)){title=l.replace(/[.\s]+$/,'');continue}
+if((JUNK.test(l)&&n<25)||/^https?:\/\//.test(l)||n<8||seen.has(l)){removed++;continue}seen.add(l);body.push(l)}
+return{title,paras:body.slice(0,40),removed}}
+function buildFree(title,paras,removed,source){
+const ann=paras.map(annotatePara);const all=[];ann.forEach((a,pi)=>sentences(a.text).forEach((s,si)=>all.push(Object.assign(s,{pi,si}))));
+const freq={};for(const s of all)for(const w of s.txt.toLowerCase().match(/[a-z][a-z'-]+/g)||[])if(w.length>3&&!STOP.has(w))freq[w]=(freq[w]||0)+1;
+all.forEach((s,k)=>{const ws=s.txt.toLowerCase().match(/[a-z][a-z'-]+/g)||[];s.n=ws.length;s.score=ws.reduce((a,w)=>a+(freq[w]||0),0)/Math.sqrt(ws.length||1)+(k<2?3:0)+(s.si===0?1:0)});
+const core=all.filter(s=>s.n>=8&&s.n<=45).sort((a,b)=>b.score-a.score).slice(0,3);
+const gloss={},used={p:[],i:[]};
+const out=ann.map((a,pi)=>{const ev=[];a.spans.forEach(sp=>{ev.push({pos:sp.s,o:3,str:`[[${sp.t}:`});ev.push({pos:sp.e,o:1,str:`|${sp.b}]]`});
+const d=(sp.t==='p'?PV:ID).find(x=>x.b===sp.b);if(d&&!gloss[sp.b]){const sen=all.find(s=>s.pi===pi&&s.s<=sp.s&&s.e>=sp.e);gloss[sp.b]={m:d.m,ex:sen?(sen.txt.length>180?sen.txt.slice(0,177)+'…':sen.txt):'',zh:d.zh};used[sp.t].push({b:sp.b,sp,pi,sen})}});
+core.filter(c=>c.pi===pi).forEach(c=>{ev.push({pos:c.s,o:2,str:'{{'});ev.push({pos:c.e,o:0,str:'}}'})});
+ev.sort((x,y)=>x.pos-y.pos||x.o-y.o);let s='',k=0;for(const e of ev){s+=a.text.slice(k,e.pos)+e.str;k=e.pos}return s+a.text.slice(k)});
+const trim=(t,n)=>{const w=t.split(' ');return w.length>n?w.slice(0,n).join(' ')+'…':t};
+const lede=all[0];const picks=[lede,...all.slice(1).filter(s=>s.n>=8).sort((a,b)=>b.score-a.score).slice(0,3)].filter(Boolean).sort((a,b)=>(a.pi-b.pi)||(a.si-b.si));
+const bites=[...new Set(picks.map(s=>trim(s.txt,32)))];
+const quiz=[],PARTS=['up','down','out','off','in','on','over','back','away','through'],shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const pv=used.p.find(u=>u.sen&&u.b.split(' ').length===2&&ann[u.pi].text.slice(u.sp.s,u.sp.e).includes(' '));
+if(pv){const surf=ann[pv.pi].text.slice(pv.sp.s,pv.sp.e),part=pv.b.split(' ')[1],blank=surf.replace(new RegExp('\\b'+part+'$','i'),'___');let sen=pv.sen.txt.replace(surf,blank);if(sen.length>200){const i=sen.indexOf('___');sen='…'+sen.slice(Math.max(0,i-90),i+90)+'…'}
+const o=shuf([part,...shuf(PARTS.filter(x=>x!==part)).slice(0,2)]);quiz.push({q:`Fill the gap: “${sen}”`,o,a:o.indexOf(part)})}
+const id=used.i[0]||used.p.find(u=>u!==pv);if(id){const D=used.i[0]?ID:PV,right=gloss[id.b].m,o=shuf([right,...shuf(D.filter(x=>x.b!==id.b)).slice(0,2).map(x=>x.m)]);quiz.push({q:`What does “${id.b}” mean?`,o,a:o.indexOf(right)})}
+const low=(title+' '+paras.join(' ')).toLowerCase(),hits=LOADED.filter(w=>new RegExp('\\b'+w+'\\b').test(low));
+return{title:title||'Untitled article',source:source||'',removed:removed?`${removed} lines of page clutter`:'',spin:hits.length>=2?`Watch the wording: loaded words like “${hits.slice(0,3).join('”, “')}” add drama or push a side.`:'',paras:out,gloss,coreZh:[],bites,quiz,free:true}}
+async function fetchFree(url,signal){const r=await fetch('https://r.jina.ai/'+url,{signal,headers:{'Accept':'text/plain'}});if(!r.ok)throw{code:'fetch',msg:'HTTP '+r.status};const t=await r.text();
+const tm=t.match(/^Title:\s*(.+)$/m);const body=t.includes('Markdown Content:')?t.split('Markdown Content:').slice(1).join('Markdown Content:'):t;
+const c=cleanRaw((tm?tm[1]+'\n':'')+body);if(c.paras.length<2)throw{code:'fetch',msg:'no article text found'};return c}
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return ''}};
+
 /* settings */
 function settingsV(){const m=$('#main'),has=!!K.key,MODELS=[['claude-sonnet-5-5','Sonnet 5.5 · best'],['claude-haiku-5-5','Haiku 5.5 · cheaper, faster']];
 m.innerHTML=`<div class="top"><button class="iconbtn" id="bk" aria-label="Back"><svg class="ic"><use href="#i-back"/></svg></button></div><h1>Settings</h1>
-<h2 style="margin-top:16px">Claude API key</h2><p class="sub">Needed to read links and clean up articles. Make one at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" style="color:var(--xp)">console.anthropic.com</a>. It stays in this browser on this device and is only sent to Anthropic.</p>
+<h2 style="margin-top:16px">Engine</h2><p class="sub">Free mode runs on your phone with a built-in dictionary. Claude mode is smarter (retells links, writes Chinese for every core sentence) but uses paid API credits.</p><div class="chips" role="radiogroup" aria-label="Engine">${[['free','Free · built-in'],['claude','Claude · API key']].map(([v,l])=>`<button class="chip" role="radio" aria-checked="${K.engine===v}" data-e="${v}" style="${K.engine===v?'background:var(--btn);color:var(--btnInk);border-color:var(--btn)':''}">${l}</button>`).join('')}</div>
+<h2 style="margin-top:16px">Claude API key</h2><p class="sub">Only for Claude mode. Make one at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" style="color:var(--xp)">console.anthropic.com</a>. It stays in this browser on this device and is only sent to Anthropic.</p>
 <input type="password" id="ky" placeholder="sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false">
 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="pri" id="kys">Save key</button>${has?`<span class="tiny">Saved · ends in ${esc(K.key.slice(-4))}</span><button class="ghost" id="kyd">Remove</button>`:''}</div><div id="kyer"></div>
 <h2 style="margin-top:28px">Model</h2><div class="chips" role="radiogroup" aria-label="Model">${MODELS.map(([v,l])=>`<button class="chip" role="radio" aria-checked="${K.model===v}" data-m="${v}" style="${K.model===v?'background:var(--btn);color:var(--btnInk);border-color:var(--btn)':''}">${l}</button>`).join('')}</div>
@@ -388,6 +710,7 @@ m.innerHTML=`<div class="top"><button class="iconbtn" id="bk" aria-label="Back">
 $('#bk').onclick=()=>go('read');
 $('#kys').onclick=()=>{const v=$('#ky').value.trim();if(!/^sk-ant-\S{20,}$/.test(v)){$('#kyer').innerHTML='<p class="err">That doesn’t look like a Claude API key. It starts with sk-ant-</p>';return}K.key=v;LS.set('k',K);toast('Key saved');settingsV()};
 const kd=$('#kyd');if(kd)kd.onclick=()=>{K.key='';LS.set('k',K);toast('Key removed');settingsV()};
+m.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{K.engine=b.dataset.e;LS.set('k',K);settingsV()});
 m.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{K.model=b.dataset.m;LS.set('k',K);settingsV()});
 $('#dl').onclick=()=>{const blob=new Blob([JSON.stringify({app:'newsbite',v:1,S,deck,lib})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='newsbite-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 $('#rf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=='newsbite'||!Array.isArray(o.deck)||!Array.isArray(o.lib))throw 0;
